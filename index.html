@@ -1086,7 +1086,8 @@ textarea {
 .footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-unit);
+  gap: calc(var(--space-unit) * 1.5);
+  flex-wrap: wrap;
 }
 
 .footer-handle {
@@ -1835,15 +1836,9 @@ dialog::backdrop {
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <div class="brand-lockup" aria-label="BRIMA studio">
-          <span class="brand-wordmark">BRIMA</span>
-          <span class="brima-bar brima-bar-sm" aria-hidden="true"></span>
-          <span class="brand-studio">studio</span>
-        </div>
-        <span class="brand-divider" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 id="library-title">Ex Libris</h1>
-          <p class="brand-subtitle">Catálogo personal · @brimastudio1</p>
+          <p class="brand-subtitle">Catálogo personal</p>
         </div>
       </div>
 
@@ -2006,11 +2001,17 @@ dialog::backdrop {
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <span class="footer-handle">@brimastudio1</span>
+        <div class="brand-lockup" aria-label="BRIMA studio">
+          <span class="brand-wordmark">BRIMA</span>
+          <span class="brima-bar brima-bar-sm" aria-hidden="true"></span>
+          <span class="brand-studio">studio</span>
+        </div>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="footer-handle">@brima1studio</span>
         <span>·</span>
-        <span>Ex Libris · Open Source (MIT). Guardado local con respaldo opcional en Google Sheets.</span>
+        <span>Ex Libris · Open Source (MIT). Guardado local con respaldo opcional en Google Drive (Excel .xlsx).</span>
       </div>
-      <a href="https://github.com/matiassanso/catalogo-biblioteca" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
+      <a href="https://github.com/brima1studio/ex-libris" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
     </div>
   </footer>
 
