@@ -54,14 +54,28 @@ Luego visitá `http://localhost:8080`.
 
 ## Configuración opcional de Google Drive / Google Sheets
 
-Para habilitar la sincronización con tu propia hoja de cálculo desde GitHub Pages:
+Ex Libris ofrece **dos formas** de sincronizar tu biblioteca con Google Sheets:
+
+### Opción 1 (Fácil y recomendada): Enlace rápido con Apps Script
+No requiere Google Cloud Console ni configurar OAuth:
+
+1. Abrí tu hoja en [Google Sheets](https://sheets.new) y entrá en **Extensiones → Apps Script**.
+2. Copiá el código desde el botón **Copiar código Apps Script** dentro de la app (o desde [`apps-script/Code.gs`](apps-script/Code.gs)), pegalo en el editor y guardalo.
+3. Tocá **Implementar → Nueva implementación → Aplicación web**:
+   - **Ejecutar como:** Yo
+   - **Quién tiene acceso:** Cualquier persona
+4. Copiá la URL que termina en `/exec` y pegala en **Google Drive → Enlace rápido** dentro de Ex Libris.
+5. Opcional: usá **Copiar link de configuración** para abrir la misma conexión en tu celular u otra computadora.
+
+### Opción 2 (Avanzada): Google OAuth directo
+Si preferís autenticación OAuth 2.0 directa con tu cuenta de Google:
 
 1. Creá un proyecto en [Google Cloud Console](https://console.cloud.google.com/) y habilitá **Google Sheets API** y **Google Drive API**.
 2. En **APIs y servicios → Credenciales**, creá un **ID de cliente de OAuth** de tipo **Aplicación web**.
 3. Agregá tu origen autorizado (por ejemplo `https://brima1studio.github.io` o `http://localhost:8080`).
-4. Abrí el botón **Google Drive** dentro de Ex Libris, pegá tu Client ID público (`*.apps.googleusercontent.com`) y tocá **Guardar**.
+4. En **Google Drive → Google OAuth**, pegá tu Client ID público (`*.apps.googleusercontent.com`) y tocá **Conectar con Google** (se guarda automáticamente).
 
-> Nunca ingreses un *client secret*: la autenticación funciona íntegramente en el navegador con permisos mínimos (`spreadsheets` y `drive.file`).
+> Nunca ingreses un *client secret*: la autenticación OAuth funciona íntegramente en el navegador con permisos mínimos (`spreadsheets` y `drive.file`).
 
 ---
 

@@ -1551,6 +1551,112 @@ dialog::backdrop {
   font-weight: 500;
 }
 
+.google-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.3rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-block-end: 1.1rem;
+}
+
+.google-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.google-mode-btn strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.google-mode-btn span {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.google-mode-btn[aria-selected="true"] {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.google-mode-btn[aria-selected="true"] strong {
+  color: var(--accent);
+}
+
+.google-mode-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.google-inline-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.google-inline-code code {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.google-code-preview {
+  margin: 0.6rem 0 0;
+  padding: 0.75rem 0.85rem;
+  background: #1f1c18;
+  color: #f3ede2;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre;
+}
+
+.google-alert.is-success {
+  background: var(--accent-soft);
+  border-color: rgba(38, 70, 57, 0.3);
+  color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .google-mode-switch {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Toast notifications */
 .toast-container {
   position: fixed;
@@ -2185,59 +2291,122 @@ dialog::backdrop {
     <div class="dialog-body">
       <div id="google-alert" class="google-alert" role="alert" hidden></div>
 
-      <section class="settings-section">
-        <h2>1. Conexión con tu cuenta de Google</h2>
-        <p id="google-status-text">Guardá y leé tu biblioteca directamente en una hoja de cálculo de tu Google Drive. La autorización se hace desde tu navegador con permisos mínimos (<code>spreadsheets</code> y <code>drive.file</code>).</p>
-        <div class="button-row" style="align-items: center;">
-          <button type="button" class="gsi-material-button" id="btn-google-connect">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            </svg>
-            <span id="btn-google-connect-label">Conectar con Google</span>
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-google-disconnect" hidden>Desconectar</button>
-        </div>
-      </section>
+      <div class="google-mode-switch" role="tablist" aria-label="Método de conexión con Google">
+        <button type="button" class="google-mode-btn" id="tab-google-script" role="tab" aria-selected="true" aria-controls="google-panel-script">
+          <strong>Enlace rápido <span class="google-mode-badge">Fácil</span></strong>
+          <span>Sin Google Cloud ni OAuth · Apps Script</span>
+        </button>
+        <button type="button" class="google-mode-btn" id="tab-google-oauth" role="tab" aria-selected="false" aria-controls="google-panel-oauth">
+          <strong>Google OAuth</strong>
+          <span>Conexión directa con Drive y Sheets</span>
+        </button>
+      </div>
 
-      <section class="settings-section">
-        <h2>2. Hoja de cálculo en Drive</h2>
-        <p>Creá una hoja nueva automática o pegá el enlace / ID de una hoja existente en tu Google Drive.</p>
-        <div class="field" style="margin-block-end: 0.75rem;">
-          <label for="google-sheet-input">Enlace o ID de la hoja de Google Sheets</label>
-          <input type="text" id="google-sheet-input" placeholder="https://docs.google.com/spreadsheets/d/..." autocorrect="off" autocapitalize="none" spellcheck="false">
-          <span class="hint" id="google-last-sync"></span>
-        </div>
-        <div class="button-row">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-google-create">Crear nueva hoja en Drive</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-google-push">Guardar en la hoja</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-google-pull">Traer desde la hoja</button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="link-google-sheet" hidden>Abrir hoja ↗</a>
-        </div>
-      </section>
-
-      <section class="settings-section">
-        <details class="google-setup-details">
-          <summary>Configuración única: OAuth Client ID (para tu propia copia en GitHub Pages)</summary>
-          <div style="margin-top: 0.7rem;">
-            <p class="hint" style="margin-top: 0;">Como esta página corre sin servidor en GitHub Pages, necesita tu propio <strong>Client ID público</strong> de Google Cloud (termina en <code>.apps.googleusercontent.com</code>; nunca uses un client secret).</p>
-            <div class="field" style="margin-block-end: 0.65rem;">
-              <label for="google-client-id">Google OAuth Client ID</label>
-              <div class="isbn-row">
-                <input type="text" id="google-client-id" placeholder="1234567890-abcdef.apps.googleusercontent.com" autocorrect="off" autocapitalize="none" spellcheck="false">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-save-client-id">Guardar</button>
-              </div>
-            </div>
-            <ol class="hint google-steps">
-              <li>Habilitá <strong>Google Sheets API</strong> y <strong>Google Drive API</strong> en tu proyecto de <a href="https://console.cloud.google.com/apis/library?utm_source=antigravity" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>.</li>
-              <li>En <a href="https://console.cloud.google.com/auth/clients?utm_source=antigravity" target="_blank" rel="noopener noreferrer">Clientes OAuth</a>, creá un cliente de tipo <strong>Aplicación web</strong> y agregá como origen autorizado: <code id="current-origin-code">https://brima1studio.github.io</code>.</li>
-              <li>Pegá el Client ID arriba y tocá <strong>Guardar</strong>.</li>
-            </ol>
+      <!-- PANEL 1: Enlace rápido con Google Apps Script (sin OAuth) -->
+      <div id="google-panel-script" role="tabpanel" aria-labelledby="tab-google-script">
+        <section class="settings-section">
+          <h2>Sincronizar con tu Google Sheets (sin configurar OAuth)</h2>
+          <p>Pegá la URL de tu <strong>Apps Script</strong> vinculada a tu hoja de cálculo para guardar y traer libros desde cualquier dispositivo con un solo clic.</p>
+          <div class="field" style="margin-block-end: 0.75rem;">
+            <label for="google-script-url">URL de la aplicación web de Apps Script</label>
+            <input type="url" id="google-script-url" placeholder="https://script.google.com/macros/s/.../exec" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <span class="hint" id="google-script-last-sync"></span>
           </div>
-        </details>
-      </section>
+          <div class="field" style="margin-block-end: 0.75rem;">
+            <label for="google-script-token">Clave secreta <span class="hint">(opcional · solo si la agregaste en tu script)</span></label>
+            <input type="password" id="google-script-token" placeholder="Dejalo vacío si no usás clave" autocomplete="off">
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-script-push">Guardar en la hoja</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-script-pull">Traer desde la hoja</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-script-test">Probar conexión</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="link-script-sheet" hidden>Abrir hoja ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-script-share-link" hidden>Copiar link de configuración</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <details class="google-setup-details" id="script-setup-details">
+            <summary>Cómo obtener el enlace en 2 minutos (paso a paso)</summary>
+            <div style="margin-top: 0.7rem;">
+              <ol class="hint google-steps">
+                <li>Abrí tu hoja de cálculo en <a href="https://sheets.new" target="_blank" rel="noopener noreferrer">Google Sheets</a> y entrá en <strong>Extensiones → Apps Script</strong>.</li>
+                <li>Borrá el código que aparece, pegá el código de abajo y guardalo (<kbd>Ctrl+S</kbd> / <kbd>⌘+S</kbd>).</li>
+                <li>Tocá <strong>Implementar → Nueva implementación</strong>, elegí el tipo <strong>Aplicación web</strong>, en <em>Ejecutar como</em> elegí <strong>Yo</strong> y en <em>Quién tiene acceso</em> elegí <strong>Cualquier persona</strong>.</li>
+                <li>Autorizá tu propia hoja, copiá la URL que termina en <code>/exec</code> y pegala arriba.</li>
+              </ol>
+              <div class="button-row" style="margin-top: 0.75rem;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-apps-script">Copiar código Apps Script</button>
+                <a href="https://github.com/brima1studio/ex-libris/blob/main/apps-script/Code.gs" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Ver archivo en GitHub ↗</a>
+              </div>
+              <pre class="google-code-preview" id="apps-script-code-preview" tabindex="0"></pre>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- PANEL 2: Google OAuth (Avanzado) -->
+      <div id="google-panel-oauth" role="tabpanel" aria-labelledby="tab-google-oauth" hidden>
+        <section class="settings-section">
+          <h2>1. Conexión con tu cuenta de Google</h2>
+          <p id="google-status-text">Guardá y leé tu biblioteca directamente en una hoja de cálculo de tu Google Drive. La autorización se hace desde tu navegador con permisos mínimos (<code>spreadsheets</code> y <code>drive.file</code>).</p>
+          <div class="button-row" style="align-items: center;">
+            <button type="button" class="gsi-material-button" id="btn-google-connect">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span id="btn-google-connect-label">Conectar con Google</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-google-disconnect" hidden>Desconectar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-oauth-share-link" hidden>Copiar link de configuración</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>2. Hoja de cálculo en Drive</h2>
+          <p>Creá una hoja nueva automática o pegá el enlace / ID de una hoja existente en tu Google Drive.</p>
+          <div class="field" style="margin-block-end: 0.75rem;">
+            <label for="google-sheet-input">Enlace o ID de la hoja de Google Sheets</label>
+            <input type="text" id="google-sheet-input" placeholder="https://docs.google.com/spreadsheets/d/..." autocorrect="off" autocapitalize="none" spellcheck="false">
+            <span class="hint" id="google-last-sync"></span>
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-google-create">Crear nueva hoja en Drive</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-google-push">Guardar en la hoja</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-google-pull">Traer desde la hoja</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="link-google-sheet" hidden>Abrir hoja ↗</a>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <details class="google-setup-details" id="oauth-setup-details">
+            <summary>Configuración única: OAuth Client ID (para tu propia copia en GitHub Pages)</summary>
+            <div style="margin-top: 0.7rem;">
+              <p class="hint" style="margin-top: 0;">Como esta página corre sin servidor en GitHub Pages, necesita tu propio <strong>Client ID público</strong> de Google Cloud (termina en <code>.apps.googleusercontent.com</code>; nunca uses un client secret).</p>
+              <div class="field" style="margin-block-end: 0.65rem;">
+                <label for="google-client-id">Google OAuth Client ID</label>
+                <div class="isbn-row">
+                  <input type="text" id="google-client-id" placeholder="1234567890-abcdef.apps.googleusercontent.com" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-save-client-id">Guardar</button>
+                </div>
+              </div>
+              <ol class="hint google-steps">
+                <li>Habilitá <strong>Google Sheets API</strong> y <strong>Google Drive API</strong> en tu proyecto de <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>.</li>
+                <li>En <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clientes OAuth</a>, creá un cliente de tipo <strong>Aplicación web</strong> y agregá como origen autorizado:
+                  <span class="google-inline-code">
+                    <code id="current-origin-code">https://brima1studio.github.io</code>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-origin" style="min-height: 26px; padding: 0.2rem 0.5rem; font-size: 0.74rem;">Copiar</button>
+                  </span>
+                </li>
+                <li>Pegá el Client ID arriba y tocá <strong>Conectar con Google</strong> (se guarda automáticamente).</li>
+              </ol>
+            </div>
+          </details>
+        </section>
+      </div>
     </div>
 
     <div class="dialog-footer">
@@ -4992,18 +5161,33 @@ var qrcode = function() {
   function loadConfig() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_GOOGLE_CFG) || '{}');
+      const inferredMode = raw.mode === 'oauth' || raw.mode === 'script'
+        ? raw.mode
+        : (raw.clientId && !raw.scriptUrl ? 'oauth' : 'script');
       return {
+        mode: inferredMode,
         clientId: String(raw.clientId || '').trim(),
         spreadsheetId: String(raw.spreadsheetId || DEFAULT_SPREADSHEET_ID).trim(),
         spreadsheetTitle: String(raw.spreadsheetTitle || 'Catálogo Biblioteca — Ex Libris').trim(),
         lastSync: raw.lastSync || null,
+        scriptUrl: String(raw.scriptUrl || '').trim(),
+        scriptToken: String(raw.scriptToken || '').trim(),
+        scriptSheetUrl: String(raw.scriptSheetUrl || '').trim(),
+        scriptSheetTitle: String(raw.scriptSheetTitle || '').trim(),
+        scriptLastSync: raw.scriptLastSync || null,
       };
     } catch (_) {
       return {
+        mode: 'script',
         clientId: '',
         spreadsheetId: DEFAULT_SPREADSHEET_ID,
         spreadsheetTitle: 'Catálogo Biblioteca — Ex Libris',
         lastSync: null,
+        scriptUrl: '',
+        scriptToken: '',
+        scriptSheetUrl: '',
+        scriptSheetTitle: '',
+        scriptLastSync: null,
       };
     }
   }
@@ -5335,11 +5519,240 @@ var qrcode = function() {
     };
   }
 
+  const APPS_SCRIPT_CODE = `// Ex Libris — Conector rápido para Google Sheets (Apps Script)
+// Opcional: si querés exigir una clave secreta, escribila en SECRET_TOKEN.
+const SECRET_TOKEN = '';
+
+const HEADERS = [
+  'Código', 'Título', 'Autor', 'Editorial', 'Lugar', 'Año',
+  'Número de edición', 'ISBN', 'Idioma', 'Cantidad de páginas',
+  'Colección', 'Observaciones',
+];
+
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function isAuthorized(token) {
+  if (!SECRET_TOKEN) return true;
+  return String(token || '') === SECRET_TOKEN;
+}
+
+function getTargetSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheets()[0];
+  if (!sheet) sheet = ss.insertSheet('Biblioteca');
+  return { ss, sheet };
+}
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) || {};
+    if (!isAuthorized(params.token)) {
+      return jsonResponse({ ok: false, error: 'Clave secreta incorrecta.' });
+    }
+    const { ss, sheet } = getTargetSheet();
+    if (params.action === 'ping') {
+      return jsonResponse({
+        ok: true,
+        spreadsheetTitle: ss.getName(),
+        spreadsheetUrl: ss.getUrl(),
+        rowCount: Math.max(0, sheet.getLastRow() - 1),
+      });
+    }
+    const lastRow = sheet.getLastRow();
+    const rows = lastRow > 0
+      ? sheet.getRange(1, 1, lastRow, Math.max(HEADERS.length, sheet.getLastColumn())).getValues()
+      : [];
+    return jsonResponse({
+      ok: true,
+      spreadsheetTitle: ss.getName(),
+      spreadsheetUrl: ss.getUrl(),
+      rows: rows,
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    if (!isAuthorized(body.token)) {
+      return jsonResponse({ ok: false, error: 'Clave secreta incorrecta.' });
+    }
+    const rows = Array.isArray(body.rows) ? body.rows : [];
+    const { ss, sheet } = getTargetSheet();
+    sheet.clearContents();
+    if (rows.length > 0) {
+      sheet.getRange(1, 1, rows.length, rows[0].length || HEADERS.length).setValues(rows);
+      sheet.setFrozenRows(1);
+    } else {
+      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+      sheet.setFrozenRows(1);
+    }
+    return jsonResponse({
+      ok: true,
+      spreadsheetTitle: ss.getName(),
+      spreadsheetUrl: ss.getUrl(),
+      count: Math.max(0, rows.length - 1),
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}`;
+
+  function isValidAppsScriptUrl(url) {
+    const s = String(url || '').trim();
+    return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec(?:\?.*)?$/.test(s);
+  }
+
+  function normalizeAppsScriptUrl(url) {
+    return String(url || '').trim();
+  }
+
+  async function parseAppsScriptJson(res) {
+    const text = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      throw new Error(
+        'La URL no devolvió JSON válido. Verificá que la implementación sea de tipo Aplicación web, con acceso "Cualquier persona" y URL terminada en /exec.'
+      );
+    }
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || `Error de Apps Script (${res.status}).`);
+    }
+    return data;
+  }
+
+  async function pingAppsScript(scriptUrlInput, tokenInput = '') {
+    const scriptUrl = normalizeAppsScriptUrl(scriptUrlInput || loadConfig().scriptUrl);
+    const token = String(tokenInput || '').trim();
+    if (!isValidAppsScriptUrl(scriptUrl)) {
+      throw new Error('La URL debe empezar con https://script.google.com/macros/s/ y terminar en /exec.');
+    }
+    const url = new URL(scriptUrl);
+    url.searchParams.set('action', 'ping');
+    if (token) url.searchParams.set('token', token);
+
+    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+    const data = await parseAppsScriptJson(res);
+    saveConfig({
+      mode: 'script',
+      scriptUrl,
+      scriptToken: token,
+      scriptSheetUrl: data.spreadsheetUrl || '',
+      scriptSheetTitle: data.spreadsheetTitle || '',
+    });
+    return data;
+  }
+
+  async function pushBooksToAppsScript(books, scriptUrlInput, tokenInput = '') {
+    const scriptUrl = normalizeAppsScriptUrl(scriptUrlInput || loadConfig().scriptUrl);
+    const token = String(tokenInput || '').trim();
+    if (!isValidAppsScriptUrl(scriptUrl)) {
+      throw new Error('La URL debe empezar con https://script.google.com/macros/s/ y terminar en /exec.');
+    }
+    const rows = booksToRows(books);
+    // text/plain evita el preflight CORS OPTIONS que Apps Script no responde
+    const res = await fetch(scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save', token, rows }),
+      redirect: 'follow',
+    });
+    const data = await parseAppsScriptJson(res);
+    const scriptLastSync = new Date().toISOString();
+    saveConfig({
+      mode: 'script',
+      scriptUrl,
+      scriptToken: token,
+      scriptSheetUrl: data.spreadsheetUrl || loadConfig().scriptSheetUrl || '',
+      scriptSheetTitle: data.spreadsheetTitle || loadConfig().scriptSheetTitle || '',
+      scriptLastSync,
+    });
+    return {
+      ...data,
+      count: typeof data.count === 'number' ? data.count : books.length,
+      scriptLastSync,
+    };
+  }
+
+  async function pullBooksFromAppsScript(scriptUrlInput, tokenInput, idFactory) {
+    const scriptUrl = normalizeAppsScriptUrl(scriptUrlInput || loadConfig().scriptUrl);
+    const token = String(tokenInput || '').trim();
+    if (!isValidAppsScriptUrl(scriptUrl)) {
+      throw new Error('La URL debe empezar con https://script.google.com/macros/s/ y terminar en /exec.');
+    }
+    const url = new URL(scriptUrl);
+    url.searchParams.set('action', 'get');
+    if (token) url.searchParams.set('token', token);
+
+    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+    const data = await parseAppsScriptJson(res);
+    const books = rowsToBooks(data.rows || [], idFactory);
+    const scriptLastSync = new Date().toISOString();
+    saveConfig({
+      mode: 'script',
+      scriptUrl,
+      scriptToken: token,
+      scriptSheetUrl: data.spreadsheetUrl || loadConfig().scriptSheetUrl || '',
+      scriptSheetTitle: data.spreadsheetTitle || loadConfig().scriptSheetTitle || '',
+      scriptLastSync,
+    });
+    return {
+      spreadsheetTitle: data.spreadsheetTitle || 'Hoja de cálculo',
+      spreadsheetUrl: data.spreadsheetUrl || '',
+      books,
+      scriptLastSync,
+    };
+  }
+
+  function applyConfigFromUrlParams() {
+    try {
+      const params = new URLSearchParams(global.location.search);
+      const scriptUrl = (params.get('googleScript') || '').trim();
+      const clientId = (params.get('googleClientId') || '').trim();
+      const sheet = (params.get('googleSheet') || '').trim();
+      const patch = {};
+      if (scriptUrl && isValidAppsScriptUrl(scriptUrl)) {
+        patch.scriptUrl = scriptUrl;
+        patch.mode = 'script';
+      }
+      if (clientId) {
+        patch.clientId = clientId;
+        if (!patch.mode) patch.mode = 'oauth';
+      }
+      if (sheet) {
+        patch.spreadsheetId = extractSpreadsheetId(sheet);
+      }
+      if (Object.keys(patch).length > 0) {
+        saveConfig(patch);
+        params.delete('googleScript');
+        params.delete('googleClientId');
+        params.delete('googleSheet');
+        const nextQuery = params.toString();
+        const nextUrl = `${global.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${global.location.hash}`;
+        global.history.replaceState(null, '', nextUrl);
+        return patch;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   global.ExLibrisGoogle = {
     SCOPES,
+    APPS_SCRIPT_CODE,
     loadConfig,
     saveConfig,
     extractSpreadsheetId,
+    isValidAppsScriptUrl,
+    applyConfigFromUrlParams,
     initGoogleAuth,
     hasValidAccessToken,
     getAccessToken,
@@ -5348,6 +5761,9 @@ var qrcode = function() {
     createLibrarySpreadsheet,
     pushBooksToSheet,
     pullBooksFromSheet,
+    pingAppsScript,
+    pushBooksToAppsScript,
+    pullBooksFromAppsScript,
   };
 })(window);
 
@@ -6729,6 +7145,11 @@ var qrcode = function() {
     if (!window.ExLibrisGoogle) return;
     const g = window.ExLibrisGoogle;
 
+    const importedFromUrl = g.applyConfigFromUrlParams();
+    if (importedFromUrl) {
+      showToast('Configuración de Google Sheets cargada desde el enlace.');
+    }
+
     const googleDialog = document.getElementById('google-dialog');
     const confirmDialog = document.getElementById('google-confirm-dialog');
     const confirmTitle = document.getElementById('google-confirm-title');
@@ -6737,25 +7158,53 @@ var qrcode = function() {
     const confirmCancel = document.getElementById('btn-google-confirm-cancel');
 
     const alertBox = document.getElementById('google-alert');
+
+    // Pestañas de modo
+    const tabScript = document.getElementById('tab-google-script');
+    const tabOauth = document.getElementById('tab-google-oauth');
+    const panelScript = document.getElementById('google-panel-script');
+    const panelOauth = document.getElementById('google-panel-oauth');
+
+    // Controles Apps Script (modo fácil)
+    const scriptUrlInput = document.getElementById('google-script-url');
+    const scriptTokenInput = document.getElementById('google-script-token');
+    const scriptLastSyncEl = document.getElementById('google-script-last-sync');
+    const linkScriptSheet = document.getElementById('link-script-sheet');
+    const btnScriptShare = document.getElementById('btn-script-share-link');
+    const btnScriptPush = document.getElementById('btn-script-push');
+    const btnScriptPull = document.getElementById('btn-script-pull');
+    const btnScriptTest = document.getElementById('btn-script-test');
+    const scriptSetupDetails = document.getElementById('script-setup-details');
+    const btnCopyScript = document.getElementById('btn-copy-apps-script');
+    const scriptCodePreview = document.getElementById('apps-script-code-preview');
+
+    // Controles OAuth (modo avanzado)
     const statusText = document.getElementById('google-status-text');
     const btnConnect = document.getElementById('btn-google-connect');
     const btnConnectLabel = document.getElementById('btn-google-connect-label');
     const btnDisconnect = document.getElementById('btn-google-disconnect');
+    const btnOauthShare = document.getElementById('btn-oauth-share-link');
     const sheetInput = document.getElementById('google-sheet-input');
     const lastSyncEl = document.getElementById('google-last-sync');
     const linkSheet = document.getElementById('link-google-sheet');
     const clientIdInput = document.getElementById('google-client-id');
+    const oauthSetupDetails = document.getElementById('oauth-setup-details');
     const originCode = document.getElementById('current-origin-code');
+    const btnCopyOrigin = document.getElementById('btn-copy-origin');
 
     const btnCreate = document.getElementById('btn-google-create');
     const btnPush = document.getElementById('btn-google-push');
     const btnPull = document.getElementById('btn-google-pull');
 
+    if (scriptCodePreview) {
+      scriptCodePreview.textContent = g.APPS_SCRIPT_CODE;
+    }
     if (originCode && location.origin && location.origin !== 'null') {
       originCode.textContent = location.origin;
     }
 
-    function setAlert(msg) {
+    function setAlert(msg, type = 'error') {
+      alertBox.classList.toggle('is-success', type === 'success');
       if (!msg) {
         alertBox.hidden = true;
         alertBox.textContent = '';
@@ -6765,14 +7214,60 @@ var qrcode = function() {
       }
     }
 
+    function setMode(mode) {
+      const isScript = mode !== 'oauth';
+      tabScript.setAttribute('aria-selected', String(isScript));
+      tabOauth.setAttribute('aria-selected', String(!isScript));
+      panelScript.hidden = !isScript;
+      panelOauth.hidden = isScript;
+      g.saveConfig({ mode: isScript ? 'script' : 'oauth' });
+      setAlert('');
+    }
+
     function refreshGoogleUI() {
       const cfg = g.loadConfig();
+
+      // Modo activo
+      const isScript = cfg.mode !== 'oauth';
+      tabScript.setAttribute('aria-selected', String(isScript));
+      tabOauth.setAttribute('aria-selected', String(!isScript));
+      panelScript.hidden = !isScript;
+      panelOauth.hidden = isScript;
+
+      // Apps Script
+      scriptUrlInput.value = cfg.scriptUrl || '';
+      scriptTokenInput.value = cfg.scriptToken || '';
+      if (scriptSetupDetails && !cfg.scriptUrl) {
+        scriptSetupDetails.open = true;
+      }
+      if (cfg.scriptSheetUrl) {
+        linkScriptSheet.href = cfg.scriptSheetUrl;
+        linkScriptSheet.hidden = false;
+      } else {
+        linkScriptSheet.hidden = true;
+      }
+      btnScriptShare.hidden = !g.isValidAppsScriptUrl(cfg.scriptUrl || '');
+      if (cfg.scriptLastSync) {
+        const dt = new Date(cfg.scriptLastSync);
+        const name = cfg.scriptSheetTitle ? ` · ${cfg.scriptSheetTitle}` : '';
+        scriptLastSyncEl.textContent = `Última sincronización: ${dt.toLocaleString('es-AR')}${name}`;
+      } else if (cfg.scriptSheetTitle) {
+        scriptLastSyncEl.textContent = `Hoja vinculada: ${cfg.scriptSheetTitle}`;
+      } else {
+        scriptLastSyncEl.textContent = '';
+      }
+
+      // OAuth
       clientIdInput.value = cfg.clientId;
       sheetInput.value = cfg.spreadsheetId ? `https://docs.google.com/spreadsheets/d/${cfg.spreadsheetId}/edit` : '';
+      if (oauthSetupDetails && !cfg.clientId) {
+        oauthSetupDetails.open = true;
+      }
 
       const connected = g.hasValidAccessToken();
       btnConnectLabel.textContent = connected ? 'Conectado con Google' : 'Conectar con Google';
       btnDisconnect.hidden = !connected;
+      btnOauthShare.hidden = !cfg.clientId;
       statusText.innerHTML = connected
         ? 'Sesión activa con Google. Ya podés crear, guardar o leer tu catálogo en Google Sheets.'
         : 'Guardá y leé tu biblioteca directamente en una hoja de cálculo de tu Google Drive. La autorización se hace desde tu navegador con permisos mínimos (<code>spreadsheets</code> y <code>drive.file</code>).';
@@ -6819,9 +7314,21 @@ var qrcode = function() {
     }
 
     function setBusy(busy) {
-      [btnConnect, btnCreate, btnPush, btnPull].forEach((b) => (b.disabled = busy));
+      [btnConnect, btnCreate, btnPush, btnPull, btnScriptPush, btnScriptPull, btnScriptTest].forEach(
+        (b) => { if (b) b.disabled = busy; }
+      );
     }
 
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (_) {
+        setAlert('No se pudo copiar automáticamente. Copialo manualmente.');
+      }
+    }
+
+    // Abrir / cerrar modal
     document.getElementById('btn-open-google').addEventListener('click', () => {
       setAlert('');
       refreshGoogleUI();
@@ -6830,9 +7337,152 @@ var qrcode = function() {
     document.getElementById('btn-close-google-dialog').addEventListener('click', () => googleDialog.close());
     document.getElementById('btn-done-google').addEventListener('click', () => googleDialog.close());
 
+    // Cambio de pestaña
+    tabScript.addEventListener('click', () => setMode('script'));
+    tabOauth.addEventListener('click', () => setMode('oauth'));
+
+    // --- APPS SCRIPT (MODO FÁCIL) ---
+    btnCopyScript.addEventListener('click', () => {
+      copyText(g.APPS_SCRIPT_CODE, 'Código Apps Script copiado.');
+    });
+
+    scriptUrlInput.addEventListener('change', () => {
+      const val = scriptUrlInput.value.trim();
+      g.saveConfig({ scriptUrl: val });
+      btnScriptShare.hidden = !g.isValidAppsScriptUrl(val);
+    });
+
+    scriptTokenInput.addEventListener('change', () => {
+      g.saveConfig({ scriptToken: scriptTokenInput.value.trim() });
+    });
+
+    btnScriptShare.addEventListener('click', () => {
+      const scriptUrl = scriptUrlInput.value.trim() || g.loadConfig().scriptUrl;
+      if (!g.isValidAppsScriptUrl(scriptUrl)) {
+        setAlert('Primero pegá una URL válida de Apps Script (/exec).');
+        return;
+      }
+      const share = new URL(location.href.split('?')[0].split('#')[0]);
+      share.searchParams.set('googleScript', scriptUrl);
+      copyText(share.toString(), 'Link de configuración copiado (no incluye la clave secreta).');
+    });
+
+    btnScriptTest.addEventListener('click', async () => {
+      setAlert('');
+      const url = scriptUrlInput.value.trim();
+      const token = scriptTokenInput.value.trim();
+      if (!url) {
+        if (scriptSetupDetails) scriptSetupDetails.open = true;
+        scriptUrlInput.focus();
+        setAlert('Pegá la URL de tu Apps Script (termina en /exec).');
+        return;
+      }
+      setBusy(true);
+      try {
+        const res = await g.pingAppsScript(url, token);
+        refreshGoogleUI();
+        setAlert(
+          `Conexión correcta con «${res.spreadsheetTitle || 'tu hoja'}» (${res.rowCount} libro${res.rowCount === 1 ? '' : 's'}).`,
+          'success'
+        );
+        showToast('Conectado con Google Sheets.');
+      } catch (err) {
+        setAlert(err.message || 'No se pudo conectar con Apps Script.');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    btnScriptPush.addEventListener('click', async () => {
+      setAlert('');
+      const url = scriptUrlInput.value.trim();
+      const token = scriptTokenInput.value.trim();
+      if (!url) {
+        if (scriptSetupDetails) scriptSetupDetails.open = true;
+        scriptUrlInput.focus();
+        setAlert('Primero pegá la URL de tu Apps Script (termina en /exec).');
+        return;
+      }
+      const cfg = g.loadConfig();
+      const ok = await askConfirm(
+        'Guardar en Google Sheets',
+        `Se actualizará la hoja «${cfg.scriptSheetTitle || 'vinculada'}» con los ${state.books.length} libro${state.books.length === 1 ? '' : 's'} actuales del catálogo. ¿Continuar?`
+      );
+      if (!ok) return;
+
+      setBusy(true);
+      try {
+        const res = await g.pushBooksToAppsScript(state.books, url, token);
+        refreshGoogleUI();
+        setAlert(`Guardado correctamente (${res.count} libro${res.count === 1 ? '' : 's'}).`, 'success');
+        showToast(`Guardado en Google Sheets (${res.count} libros).`);
+      } catch (err) {
+        setAlert(err.message || 'No se pudo guardar en Google Sheets.');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    btnScriptPull.addEventListener('click', async () => {
+      setAlert('');
+      const url = scriptUrlInput.value.trim();
+      const token = scriptTokenInput.value.trim();
+      if (!url) {
+        if (scriptSetupDetails) scriptSetupDetails.open = true;
+        scriptUrlInput.focus();
+        setAlert('Primero pegá la URL de tu Apps Script (termina en /exec).');
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const res = await g.pullBooksFromAppsScript(url, token, generateId);
+        if (!res.books.length) {
+          refreshGoogleUI();
+          setAlert('La hoja está conectada, pero todavía no tiene libros cargados.');
+          showToast('La hoja no tenía filas de libros para importar.');
+          return;
+        }
+        const ok = await askConfirm(
+          'Reemplazar catálogo local',
+          `Se encontraron ${res.books.length} libro${res.books.length === 1 ? '' : 's'} en «${res.spreadsheetTitle}». ¿Querés cargarlos en este navegador?`
+        );
+        if (!ok) return;
+        state.books = res.books;
+        state.selectedIds.clear();
+        saveBooks();
+        renderCatalog();
+        refreshGoogleUI();
+        setAlert(`Catálogo actualizado desde «${res.spreadsheetTitle}» (${res.books.length} libros).`, 'success');
+        showToast(`Catálogo actualizado desde Sheets (${res.books.length} libros).`);
+      } catch (err) {
+        setAlert(err.message || 'No se pudo leer la hoja desde Apps Script.');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    // --- GOOGLE OAUTH (MODO AVANZADO) ---
+    btnCopyOrigin.addEventListener('click', () => {
+      copyText(originCode.textContent.trim(), 'Origen autorizado copiado.');
+    });
+
+    btnOauthShare.addEventListener('click', () => {
+      const clientId = clientIdInput.value.trim() || g.loadConfig().clientId;
+      const sheetId = g.extractSpreadsheetId(sheetInput.value.trim() || g.loadConfig().spreadsheetId);
+      if (!clientId) {
+        setAlert('Primero pegá tu OAuth Client ID.');
+        return;
+      }
+      const share = new URL(location.href.split('?')[0].split('#')[0]);
+      share.searchParams.set('googleClientId', clientId);
+      if (sheetId) share.searchParams.set('googleSheet', sheetId);
+      copyText(share.toString(), 'Link de configuración OAuth copiado.');
+    });
+
     document.getElementById('btn-save-client-id').addEventListener('click', () => {
       const val = clientIdInput.value.trim();
-      g.saveConfig({ clientId: val });
+      g.saveConfig({ clientId: val, mode: 'oauth' });
       g.clearAccessToken();
       if (val) g.initGoogleAuth(val);
       setAlert('');
@@ -6842,12 +7492,19 @@ var qrcode = function() {
 
     btnConnect.addEventListener('click', async () => {
       setAlert('');
+      // Guardado automático del Client ID si el usuario lo pegó y tocó Conectar directo
+      const typedClientId = clientIdInput.value.trim();
+      const prevCfg = g.loadConfig();
+      if (typedClientId && typedClientId !== prevCfg.clientId) {
+        g.saveConfig({ clientId: typedClientId, mode: 'oauth' });
+        g.clearAccessToken();
+        g.initGoogleAuth(typedClientId);
+      }
       const cfg = g.loadConfig();
       if (!cfg.clientId) {
-        const details = googleDialog.querySelector('.google-setup-details');
-        if (details) details.open = true;
+        if (oauthSetupDetails) oauthSetupDetails.open = true;
         clientIdInput.focus();
-        setAlert('Pegá tu OAuth Client ID (*.apps.googleusercontent.com) en la configuración de abajo y tocá Guardar.');
+        setAlert('Pegá tu OAuth Client ID (*.apps.googleusercontent.com) abajo y volvé a tocar Conectar con Google.');
         return;
       }
       setBusy(true);
