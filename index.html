@@ -3303,7 +3303,7 @@ const qrcode = (function () {
 
     let dismissed = false;
     try { dismissed = localStorage.getItem(STORAGE_KEY_DEMO_DISMISSED) === '1'; } catch (_) {}
-    els.demoBanner.hidden = !(hasDemoBooks && !dismissed);
+    if (els.demoBanner) els.demoBanner.hidden = !(hasDemoBooks && !dismissed);
 
     const currentCol = els.filterCollection.value;
     const sortedCols = [...collectionsSet].sort(esCollator.compare);
@@ -4080,11 +4080,11 @@ const qrcode = (function () {
       els.settingsDialog.showModal();
     });
 
-    els.btnClearDemo.addEventListener('click', async () => {
+    els.btnClearDemo?.addEventListener('click', async () => {
       if (!confirm('¿Eliminar los libros de ejemplo?')) return;
       if (!state.user) {
         try { localStorage.setItem(STORAGE_KEY_DEMO_DISMISSED, '1'); } catch (_) {}
-        els.demoBanner.hidden = true;
+        if (els.demoBanner) els.demoBanner.hidden = true;
         state.books = [];
         renderCatalog();
         return;
@@ -4101,9 +4101,9 @@ const qrcode = (function () {
         showToast('No se pudieron eliminar los ejemplos.', true);
       }
     });
-    els.btnDismissDemo.addEventListener('click', () => {
+    els.btnDismissDemo?.addEventListener('click', () => {
       try { localStorage.setItem(STORAGE_KEY_DEMO_DISMISSED, '1'); } catch (_) {}
-      els.demoBanner.hidden = true;
+      if (els.demoBanner) els.demoBanner.hidden = true;
     });
 
     // Debounce de 150ms en búsqueda
