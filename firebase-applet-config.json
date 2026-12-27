@@ -1,7 +1,11 @@
 {
-  "projectId": "ex-libris-brima-2026",
+  "apiKey": "AIzaSyAHvdMNYE9Zsqd547os3zoLFUsXpRzO214",
+  "appId": "1:731241443199:web:42c89ccfab4f8cbcf2744a",
   "authDomain": "ex-libris-brima-2026.firebaseapp.com",
-  "firestoreDatabaseId": "ex-libris-db",
-  "apiKey": "",
-  "appId": ""
+  "messagingSenderId": "731241443199",
+  "projectId": "ex-libris-brima-2026",
+  "projectNumber": "731241443199",
+  "storageBucket": "ex-libris-brima-2026.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "ex-libris-db"
 }
