@@ -1,0 +1,154 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model:
+// ===============================================================
+// Collection: books (Document ID: {bookDocId}, e.g. {ownerId}_{bookId})
+//   Fields:
+//   - ownerId: string (required, immutable, size 1..128) - Firebase Auth UID of the owner
+//   - id: string (required, immutable, size 1..128) - Stable client-side book identifier
+//   - code: string (required, mutable, size 1..60) - Internal catalog call code
+//   - title: string (required, mutable, size 1..300) - Book title
+//   - author: string (required, mutable, size 0..200) - Book author(s)
+//   - publisher: string (required, mutable, size 0..200) - Publisher name
+//   - place: string (required, mutable, size 0..120) - Publication city or place
+//   - year: string (required, mutable, size 0..30) - Publication year
+//   - edition: string (required, mutable, size 0..120) - Edition description or number
+//   - isbn: string (required, mutable, size 0..40) - ISBN-10 or ISBN-13 identifier
+//   - language: string (required, mutable, size 0..80) - Language of the edition
+//   - pages: int (required, mutable, 0..100000) - Page count (0 when unspecified)
+//   - collection: string (required, mutable, size 0..120) - Personal collection or shelf tag
+//   - notes: string (required, mutable, size 0..2000) - Personal notes, shelf location, loan status, or dedication
+//   - createdAt: string (required, immutable, size 1..40) - ISO-8601 creation timestamp
+//   - updatedAt: timestamp (required, mutable, must equal request.time) - Server timestamp of latest write
+//
+// Collection: librarySettings (Document ID: {userId}, equal to request.auth.uid)
+//   Fields:
+//   - ownerId: string (required, immutable, size 1..128, must equal userId) - Firebase Auth UID of the owner
+//   - libraryName: string (required, mutable, size 1..120) - Display name of the personal library
+//   - codePrefix: string (required, mutable, size 1..10, pattern ^[A-Z0-9]{1,10}$) - Alphanumeric call-code prefix
+//   - updatedAt: timestamp (required, mutable, must equal request.time) - Server timestamp of latest update
+//
+// ===============================================================
+// Access Matrix:
+// ===============================================================
+// - /books/{bookDocId}
+//   - get, list: authenticated owner (resource.data.ownerId == request.auth.uid)
+//   - create: authenticated owner (request.resource.data.ownerId == request.auth.uid) with valid Book schema
+//   - update: authenticated owner (resource.data.ownerId == request.auth.uid); immutable: ['ownerId', 'id', 'createdAt']; mutable: ['code', 'title', 'author', 'publisher', 'place', 'year', 'edition', 'isbn', 'language', 'pages', 'collection', 'notes', 'updatedAt']
+//   - delete: authenticated owner (resource.data.ownerId == request.auth.uid)
+// - /librarySettings/{userId}
+//   - get, list: authenticated owner (userId == request.auth.uid)
+//   - create: authenticated owner (userId == request.auth.uid && request.resource.data.ownerId == userId) with valid LibrarySettings schema
+//   - update: authenticated owner (userId == request.auth.uid); immutable: ['ownerId']; mutable: ['libraryName', 'codePrefix', 'updatedAt']
+//   - delete: authenticated owner (userId == request.auth.uid)
+// - All other paths: denied by default
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return (!('uid' in resource.data) && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid))
+        || ('uid' in resource.data && 'uid' in request.resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidBook(data) {
+      return hasRequiredFields([
+          'ownerId', 'id', 'code', 'title', 'author', 'publisher', 'place',
+          'year', 'edition', 'isbn', 'language', 'pages', 'collection',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerId', 'id', 'code', 'title', 'author', 'publisher', 'place',
+          'year', 'edition', 'isbn', 'language', 'pages', 'collection',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 60
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && data.author is string && data.author.size() <= 200
+        && data.publisher is string && data.publisher.size() <= 200
+        && data.place is string && data.place.size() <= 120
+        && data.year is string && data.year.size() <= 30
+        && data.edition is string && data.edition.size() <= 120
+        && data.isbn is string && data.isbn.size() <= 40
+        && data.language is string && data.language.size() <= 80
+        && data.pages is int && data.pages >= 0 && data.pages <= 100000
+        && data.collection is string && data.collection.size() <= 120
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 40
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidLibrarySettings(data) {
+      return hasRequiredFields(['ownerId', 'libraryName', 'codePrefix', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'libraryName', 'codePrefix', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.libraryName is string && data.libraryName.size() >= 1 && data.libraryName.size() <= 120
+        && data.codePrefix is string && data.codePrefix.size() >= 1 && data.codePrefix.size() <= 10
+        && data.codePrefix.matches('^[A-Z0-9]{1,10}$')
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /books/{bookDocId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidBook(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
+        && isValidBook(request.resource.data);
+    }
+
+    match /librarySettings/{userId} {
+      allow get, list, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidLibrarySettings(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidLibrarySettings(request.resource.data);
+    }
+  }
+}

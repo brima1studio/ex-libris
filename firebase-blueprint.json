@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "Catalog entry for a personal library book owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the book owner (immutable).",
+          "maxLength": 128
+        },
+        "id": {
+          "type": "string",
+          "description": "Client-side stable book identifier (immutable).",
+          "maxLength": 128
+        },
+        "code": {
+          "type": "string",
+          "description": "Internal catalog call code (e.g. BIB-BOR-001).",
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "description": "Book title.",
+          "maxLength": 300
+        },
+        "author": {
+          "type": "string",
+          "description": "Book author(s).",
+          "maxLength": 200
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Publisher name.",
+          "maxLength": 200
+        },
+        "place": {
+          "type": "string",
+          "description": "Publication city or place.",
+          "maxLength": 120
+        },
+        "year": {
+          "type": "string",
+          "description": "Publication year.",
+          "maxLength": 30
+        },
+        "edition": {
+          "type": "string",
+          "description": "Edition description or number.",
+          "maxLength": 120
+        },
+        "isbn": {
+          "type": "string",
+          "description": "ISBN-10 or ISBN-13 identifier.",
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "description": "Language of the edition.",
+          "maxLength": 80
+        },
+        "pages": {
+          "type": "integer",
+          "description": "Page count (0 when unspecified, up to 100000)."
+        },
+        "collection": {
+          "type": "string",
+          "description": "Personal collection or shelf tag.",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal notes, shelf location, loan status, or dedication.",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp (immutable).",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the latest write."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "code",
+        "title",
+        "author",
+        "publisher",
+        "place",
+        "year",
+        "edition",
+        "isbn",
+        "language",
+        "pages",
+        "collection",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LibrarySettings": {
+      "title": "LibrarySettings",
+      "description": "Per-user personal library display name and call-code prefix.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID (immutable).",
+          "maxLength": 128
+        },
+        "libraryName": {
+          "type": "string",
+          "description": "Display name of the personal library.",
+          "maxLength": 120
+        },
+        "codePrefix": {
+          "type": "string",
+          "description": "Alphanumeric prefix for generated call codes.",
+          "maxLength": 10,
+          "pattern": "^[A-Z0-9]{1,10}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the latest settings update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "libraryName",
+        "codePrefix",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/books/{bookDocId}": {
+      "schema": "Book",
+      "description": "Personal library books filtered by ownerId == request.auth.uid."
+    },
+    "/librarySettings/{userId}": {
+      "schema": "LibrarySettings",
+      "description": "Personal library settings keyed by the authenticated user's UID."
+    }
+  }
+}

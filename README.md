@@ -19,15 +19,15 @@ Aplicación web **open-source**, autocontenida y sin servidor para organizar tu 
 - **Impresión individual y en lote (A4):** descargá cada etiqueta en **SVG** o **PNG** en alta resolución, o imprimí hojas A4 completas con múltiples copias y selección personalizada.
 - **Búsqueda y vistas flexibles:** búsqueda instantánea (atajo `/`), filtros por colección e idioma, ordenamiento por múltiples criterios y cambio entre vista de **tarjetas** y **tabla**.
 - **Fichas y citas APA:** copiá la ficha completa o la referencia bibliográfica en formato APA con un clic.
-- **Privacidad y portabilidad:** tus datos se guardan localmente en el navegador (`localStorage`) y podés exportar/importar copias de seguridad en **Excel (`.xlsx`)**, **JSON** o **CSV** sin dependencias externas.
-- **Google Drive en la nube (carpeta + Excel `.xlsx`):** iniciá sesión con tu cuenta de Google para crear automáticamente una carpeta en tu Google Drive y guardar/actualizar adentro tu planilla de Excel (`.xlsx`), usando OAuth 2.0 en el navegador con permiso mínimo (`drive.file`).
+- **Sincronización en la nube (Firebase + Google Cloud, plan gratuito):** iniciá sesión con tu cuenta de Google en un clic mediante **Firebase Authentication** para sincronizar en tiempo real tus libros y ajustes en **Cloud Firestore** (`ex-libris-db`), protegido por reglas estrictas por usuario (`firestore.rules`).
+- **Respaldo y portabilidad en Excel (`.xlsx`):** exportá e importá tu catálogo localmente en **Excel (`.xlsx`)**, **JSON** o **CSV** sin dependencias externas, y guardá o actualizá automáticamente una copia Excel (`.xlsx`) dentro de una carpeta propia en tu **Google Drive**.
 
 ---
 
 ## Uso rápido
 
 ### En línea
-Abrí directamente [https://brima1studio.github.io/ex-libris/](https://brima1studio.github.io/ex-libris/) desde cualquier navegador moderno.
+Abrí directamente [https://brima1studio.github.io/ex-libris/](https://brima1studio.github.io/ex-libris/) desde cualquier navegador moderno y tocá **Conectar Google** para guardar y sincronizar tu catálogo personal.
 
 ### En local
 No requiere compilación ni instalación de dependencias:
@@ -35,34 +35,19 @@ No requiere compilación ni instalación de dependencias:
 ```bash
 git clone https://github.com/brima1studio/ex-libris.git
 cd ex-libris
-# Abrí index.html en tu navegador o levantá un servidor estático local:
+# Levantá un servidor estático local en localhost (requerido por Firebase Auth):
 python3 -m http.server 8080
 ```
 
-Luego visitá `http://localhost:8080`.
+Luego visitá `http://localhost:8080` (usá `localhost`, no `127.0.0.1`).
 
 ---
 
-## Publicar tu propia copia en GitHub Pages
+## Publicar tu propia copia con tu proyecto Firebase
 
-1. Hacé un **Fork** de este repositorio en tu cuenta de GitHub.
-2. En tu fork, entrá en **Settings → Pages**.
-3. En **Source**, elegí **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
-4. Guardá los cambios y en unos instantes tu copia estará disponible en `https://<tu-usuario>.github.io/ex-libris/`.
-
----
-
-## Guardar en Google Drive (carpeta + planilla Excel `.xlsx`)
-
-Ex Libris permite **iniciar sesión con Google** (sin Firebase ni servidor propio) y guardar automáticamente tu biblioteca en una carpeta de tu Google Drive como archivo Excel real (`.xlsx`):
-
-1. Creá o elegí un proyecto en [Google Cloud Console](https://console.cloud.google.com/) y habilitá únicamente **Google Drive API**.
-2. En **APIs y servicios → Credenciales**, creá un **ID de cliente de OAuth** de tipo **Aplicación web**.
-3. Agregá tu origen autorizado (por ejemplo `https://brima1studio.github.io` o `http://localhost:8080`).
-4. En Ex Libris, tocá **Continuar con Google** (o **Ajustes → Configurar Google Drive**), pegá tu Client ID público (`*.apps.googleusercontent.com`) y guardalo.
-5. Tocá **Iniciar sesión con Google**. Se crea automáticamente la carpeta (por defecto `Ex Libris`) y el archivo Excel (por defecto `Ex Libris - Catálogo.xlsx`), que se actualiza automáticamente cada vez que agregás, editás o borrás libros.
-
-> Nunca ingreses un *client secret*: la autenticación OAuth funciona íntegramente en el navegador con el permiso mínimo `drive.file` (la app solo ve la carpeta y los archivos que crea).
+1. Hacé un **Fork** de este repositorio y activá **Settings → Pages** (rama `main`, carpeta `/`).
+2. Creá un proyecto gratuito (plan Spark, sin facturación) en [Firebase Console](https://console.firebase.google.com/?utm_source=antigravity), habilitá **Authentication → Google** (autorizando tu dominio `<tu-usuario>.github.io`) y creá una base de datos **Cloud Firestore**.
+3. Actualizá [`firebase-applet-config.json`](firebase-applet-config.json) con la configuración de tu Web App y publicá las reglas de seguridad de [`firestore.rules`](firestore.rules).
 
 ---
 

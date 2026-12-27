@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ex Libris · Catálogo de Biblioteca Personal</title>
-  <meta name="description" content="Catálogo open-source de biblioteca personal con inicio de sesión con Google, guardado automático de planilla Excel (.xlsx) en Google Drive y etiquetas imprimibles con QR y código de barras.">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta name="description" content="Catálogo open-source de biblioteca personal con sincronización en la nube, respaldo en Excel (.xlsx) y etiquetas imprimibles con QR y código de barras.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial Narrow, sans-serif' font-weight='700' font-size='16' fill='%23FFFFFF'%3EB%3C/text%3E%3Crect x='7' y='24' width='18' height='2' fill='%2300A859'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2001,7 +2000,7 @@ dialog::backdrop {
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="footer-handle">@brima1studio</span>
         <span>·</span>
-        <span>Ex Libris · Open Source (MIT). Guardado local con respaldo opcional en Google Drive (Excel .xlsx).</span>
+        <span>Ex Libris · Open Source (MIT). Catálogo de biblioteca personal.</span>
       </div>
       <a href="https://github.com/brima1studio/ex-libris" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
     </div>
@@ -2255,10 +2254,10 @@ dialog::backdrop {
       </section>
 
       <section class="settings-section">
-        <h2>Google Drive (Carpeta + Excel)</h2>
-        <p>Configurá el inicio de sesión con Google, la carpeta en tu Drive y el nombre del archivo Excel (<code>.xlsx</code>) donde se guarda tu catálogo.</p>
+        <h2>Cuenta y respaldo en la nube</h2>
+        <p>Iniciá sesión con Google para sincronizar tu biblioteca entre dispositivos y guardar una copia en Excel (<code>.xlsx</code>) dentro de una carpeta de tu Google Drive.</p>
         <div class="button-row">
-          <button type="button" class="btn btn-primary" id="btn-open-gdrive-from-settings">Configurar Google Drive</button>
+          <button type="button" class="btn btn-primary" id="btn-open-gdrive-from-settings">Cuenta y carpeta en Drive</button>
         </div>
       </section>
 
@@ -2295,10 +2294,10 @@ dialog::backdrop {
   </dialog>
 
 
-  <!-- Diálogo: Google Drive (carpeta + planilla Excel .xlsx) -->
+  <!-- Diálogo: Cuenta Google + Respaldo Excel (.xlsx) en Google Drive -->
   <dialog id="gdrive-dialog" aria-labelledby="gdrive-dialog-title" closedby="any">
     <div class="dialog-header">
-      <h1 id="gdrive-dialog-title">Google Drive — Carpeta y Excel</h1>
+      <h1 id="gdrive-dialog-title">Cuenta de Google y Respaldo</h1>
       <button type="button" class="btn btn-ghost btn-icon" id="btn-close-gdrive-dialog" aria-label="Cerrar ventana">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>
@@ -2310,15 +2309,17 @@ dialog::backdrop {
 
       <section class="settings-section">
         <h2>1. Sesión con Google</h2>
-        <p id="gdrive-status-text">Iniciá sesión con tu cuenta de Google para crear una carpeta en tu Google Drive y guardar ahí automáticamente tu planilla de Excel (<code>.xlsx</code>). Solo se usa el permiso mínimo <code>drive.file</code>.</p>
+        <p id="gdrive-status-text">Iniciá sesión con tu cuenta de Google para guardar y sincronizar automáticamente tu catálogo en la nube desde cualquier dispositivo.</p>
         <div class="button-row">
           <button type="button" class="btn btn-primary" id="btn-gdrive-signin">Iniciar sesión con Google</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-gdrive-signout" hidden>Cerrar sesión</button>
+          <a class="btn btn-secondary btn-sm" id="link-open-standalone-signin" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir en el navegador para iniciar sesión ↗</a>
         </div>
       </section>
 
       <section class="settings-section">
-        <h2>2. Carpeta y planilla Excel en la nube</h2>
+        <h2>2. Carpeta y planilla Excel en Google Drive</h2>
+        <p>Además del guardado automático en la nube, podés guardar o actualizar tu planilla Excel (<code>.xlsx</code>) dentro de una carpeta propia en tu Google Drive.</p>
         <div class="field" style="margin-block-end: 0.65rem;">
           <label for="gdrive-folder-name">Nombre de la carpeta en Google Drive</label>
           <input type="text" id="gdrive-folder-name" placeholder="Ex Libris" value="Ex Libris">
@@ -2330,44 +2331,16 @@ dialog::backdrop {
         </div>
         <div class="button-row">
           <button type="button" class="btn btn-primary btn-sm" id="btn-gdrive-save">Guardar Excel en Drive</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-gdrive-load">Traer desde Drive</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-gdrive-load">Traer Excel desde Drive</button>
           <a class="btn btn-ghost btn-sm" id="link-gdrive-folder" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir carpeta ↗</a>
           <a class="btn btn-ghost btn-sm" id="link-gdrive-excel" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir Excel ↗</a>
         </div>
-      </section>
-
-      <section class="settings-section">
-        <details class="gdrive-details" id="gdrive-setup-details">
-          <summary>Configuración única: OAuth Client ID</summary>
-          <div style="margin-top: 0.65rem;">
-            <p class="hint" style="margin-top: 0;">Como la app funciona sin servidor en GitHub Pages, pegá tu <strong>Client ID público</strong> de Google Cloud (termina en <code>.apps.googleusercontent.com</code>; nunca uses un client secret).</p>
-            <div class="field" style="margin-block-end: 0.6rem;">
-              <label for="gdrive-client-id">Google OAuth Client ID</label>
-              <div style="display: flex; gap: 0.5rem;">
-                <input type="text" id="gdrive-client-id" placeholder="1234567890-abcdef.apps.googleusercontent.com" autocorrect="off" autocapitalize="none" spellcheck="false" style="flex: 1;">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-gdrive-save-clientid">Guardar</button>
-              </div>
-            </div>
-            <ol class="gdrive-steps">
-              <li>En <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>, habilitá únicamente <strong>Google Drive API</strong>.</li>
-              <li>En <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clientes OAuth</a>, creá un cliente de tipo <strong>Aplicación web</strong> y agregá como origen autorizado:
-                <span class="gdrive-origin">
-                  <code id="gdrive-origin-code">https://brima1studio.github.io</code>
-                  <button type="button" class="btn btn-ghost btn-sm" id="btn-gdrive-copy-origin" style="padding: 0.1rem 0.4rem; min-height: 22px; font-size: 0.72rem;">Copiar</button>
-                </span>
-              </li>
-              <li>Pegá el Client ID arriba y tocá <strong>Iniciar sesión con Google</strong>.</li>
-            </ol>
-          </div>
-        </details>
       </section>
     </div>
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary" id="btn-done-gdrive">Cerrar</button>
     </div>
   </dialog>
-
-
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
   <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -3223,61 +3196,57 @@ const qrcode = (function () {
 
   function loadState() {
     try {
-      const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || 'null');
-      if (savedSettings) {
-        state.settings = {
-          libraryName: savedSettings.libraryName || 'Ex Libris',
-          codePrefix: normalizePrefix(savedSettings.codePrefix || 'BIB'),
-        };
-      }
-    } catch (_) {}
-
-    try {
       const savedView = localStorage.getItem(STORAGE_KEY_VIEW);
       if (savedView === 'table' || savedView === 'cards') state.view = savedView;
-    } catch (_) {}
-
-    try {
-      const rawBooks = localStorage.getItem(STORAGE_KEY_BOOKS);
-      if (rawBooks !== null) {
-        const parsed = JSON.parse(rawBooks);
-        state.books = Array.isArray(parsed) ? parsed.map(hydrateBook) : [];
-        return true;
-      }
     } catch (_) {}
     return false;
   }
 
-  let cloudSyncTimer = null;
-  function saveBooks(skipCloud = false) {
-    state.metaDirty = true;
-    const serializable = state.books.map(dehydrateBook);
-    try {
-      localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(serializable));
-    } catch (_) {
-      showToast('No se pudo guardar localmente (espacio insuficiente).', true);
+  async function ensureSignedInForSave() {
+    const cloud = window.ExLibrisCloud;
+    if (!cloud) throw new Error('El servicio en la nube todavía se está iniciando.');
+    await cloud.ready();
+    if (!cloud.isConfigured()) {
+      cloud.openSetupHint?.();
+      throw new Error('Falta completar la activación inicial de la cuenta en la nube.');
     }
+    if (!cloud.getCurrentUser()) {
+      setSyncUI('syncing', 'Conectando…');
+      await cloud.signIn();
+    }
+    if (!cloud.getCurrentUser()) {
+      throw new Error('Iniciá sesión con Google para guardar cambios.');
+    }
+    return cloud;
+  }
 
-    if (!skipCloud && state.user && window.ExLibrisCloud) {
-      setSyncUI('syncing', 'Guardando…');
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(async () => {
-        try {
-          await window.ExLibrisCloud.syncBooksToSheet(serializable);
-          updateSheetLink();
-          setSyncUI('synced', 'Sincronizado');
-        } catch (_) {
-          setSyncUI('error', 'Error sync');
-          showToast('No se pudo sincronizar con Google Sheets.', true);
-        }
-      }, 800);
+  async function saveBooks(skipCloud = false) {
+    state.metaDirty = true;
+    if (skipCloud) return;
+    const cloud = await ensureSignedInForSave();
+    setSyncUI('syncing', 'Guardando…');
+    try {
+      await cloud.replaceAllBooks(state.books.map(dehydrateBook));
+      updateSheetLink();
+      setSyncUI('synced', 'Sincronizado');
+    } catch (err) {
+      setSyncUI('error', 'Error sync');
+      showToast('No se pudo guardar en la nube.', true);
+      throw err;
     }
   }
 
-  function saveSettings() {
+  async function saveSettings() {
+    const cloud = await ensureSignedInForSave();
+    setSyncUI('syncing', 'Guardando…');
     try {
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
-    } catch (_) {}
+      await cloud.saveUserSettings(state.settings);
+      setSyncUI('synced', 'Sincronizado');
+    } catch (err) {
+      setSyncUI('error', 'Error sync');
+      showToast('No se pudieron guardar los ajustes en la nube.', true);
+      throw err;
+    }
   }
 
   function getFilteredBooks() {
@@ -3527,47 +3496,55 @@ const qrcode = (function () {
     els.bookDialog.showModal();
   }
 
-  function handleBookSubmit(e) {
+  async function handleBookSubmit(e) {
     e.preventDefault();
-    const title = els.bookTitle.value.trim();
-    const author = els.bookAuthor.value.trim();
-    const code = els.bookCode.value.trim().toUpperCase();
+    const title = els.bookTitle.value.trim().slice(0, 300);
+    const author = els.bookAuthor.value.trim().slice(0, 200);
+    const code = els.bookCode.value.trim().toUpperCase().slice(0, 60);
 
     if (!title) { els.bookTitle.setCustomValidity('Ingresá el título del libro.'); els.bookTitle.reportValidity(); return; }
     if (!author) { els.bookAuthor.setCustomValidity('Ingresá el autor o autora.'); els.bookAuthor.reportValidity(); return; }
     if (!code) { els.bookCode.setCustomValidity('Ingresá un código interno.'); els.bookCode.reportValidity(); return; }
 
-    const id = els.bookId.value || generateId();
-    const existingIdx = state.books.findIndex((b) => b.id === id);
-    const pagesVal = els.bookPages.value ? Number(els.bookPages.value) : '';
-
-    const bookData = hydrateBook({
-      id, code, title, author,
-      publisher: els.bookPublisher.value.trim(),
-      place: els.bookPlace.value.trim(),
-      year: els.bookYear.value.trim(),
-      edition: els.bookEdition.value.trim(),
-      isbn: els.bookIsbn.value.trim(),
-      language: els.bookLanguage.value.trim(),
-      pages: Number.isFinite(pagesVal) && pagesVal > 0 ? Math.round(pagesVal) : '',
-      collection: els.bookCollection.value.trim(),
-      notes: els.bookNotes.value.trim(),
-      createdAt: existingIdx >= 0 ? state.books[existingIdx].createdAt : new Date().toISOString(),
-    });
-
-    if (existingIdx >= 0) {
-      state.books[existingIdx] = bookData;
-      window.ExLibrisLabels.clearCaches();
-      showToast(`Libro actualizado (${bookData.code}).`);
-    } else {
-      state.books.unshift(bookData);
-      showToast(`Libro agregado (${bookData.code}).`);
+    let cloud;
+    try {
+      cloud = await ensureSignedInForSave();
+    } catch (err) {
+      showToast(err?.message || 'Iniciá sesión con Google para guardar libros.', true);
+      return;
     }
 
-    saveBooks();
-    els.bookDialog.close();
-    renderCatalog();
-    if (existingIdx < 0) openLabelDialog(bookData.id);
+    const id = (els.bookId.value || generateId()).slice(0, 128);
+    const existingIdx = state.books.findIndex((b) => b.id === id);
+    const pagesVal = els.bookPages.value ? Number(els.bookPages.value) : '';
+    const clampedPages = Number.isFinite(pagesVal) && pagesVal > 0 ? Math.min(100000, Math.round(pagesVal)) : '';
+
+    const rawBook = {
+      id, code, title, author,
+      publisher: els.bookPublisher.value.trim().slice(0, 200),
+      place: els.bookPlace.value.trim().slice(0, 120),
+      year: els.bookYear.value.trim().slice(0, 30),
+      edition: els.bookEdition.value.trim().slice(0, 120),
+      isbn: els.bookIsbn.value.trim().slice(0, 40),
+      language: els.bookLanguage.value.trim().slice(0, 80),
+      pages: clampedPages,
+      collection: els.bookCollection.value.trim().slice(0, 120),
+      notes: els.bookNotes.value.trim().slice(0, 2000),
+      createdAt: existingIdx >= 0 ? state.books[existingIdx].createdAt : new Date().toISOString(),
+    };
+
+    try {
+      setSyncUI('syncing', 'Guardando…');
+      await cloud.upsertBook(rawBook);
+      setSyncUI('synced', 'Sincronizado');
+      window.ExLibrisLabels.clearCaches();
+      els.bookDialog.close();
+      showToast(existingIdx >= 0 ? `Libro actualizado (${rawBook.code}).` : `Libro agregado (${rawBook.code}).`);
+      if (existingIdx < 0) openLabelDialog(rawBook.id);
+    } catch (_) {
+      setSyncUI('error', 'Error sync');
+      showToast('No se pudo guardar el libro en la nube.', true);
+    }
   }
 
   async function lookupISBN() {
@@ -3811,34 +3788,38 @@ const qrcode = (function () {
         imported = parsed;
       }
 
+      const cloud = await ensureSignedInForSave();
       const existingCodes = new Set(state.books.map((b) => String(b.code || '').toUpperCase()));
-      let added = 0;
+      const toUpsert = [];
       for (const raw of imported) {
         if (!raw || !raw.title) continue;
-        const code = (raw.code || generateNextCode(raw.author || '')).toUpperCase();
+        const code = (raw.code || generateNextCode(raw.author || '')).toUpperCase().slice(0, 60);
         if (existingCodes.has(code)) continue;
         existingCodes.add(code);
-        state.books.push(hydrateBook({
-          id: raw.id || generateId(),
+        const pNum = raw.pages ? Number(raw.pages) : 0;
+        toUpsert.push({
+          id: String(raw.id || generateId()).slice(0, 128),
           code,
-          title: String(raw.title || '').trim(),
-          author: String(raw.author || 'Sin autor').trim(),
-          publisher: String(raw.publisher || '').trim(),
-          place: String(raw.place || '').trim(),
-          year: String(raw.year || '').trim(),
-          edition: String(raw.edition || '').trim(),
-          isbn: String(raw.isbn || '').trim(),
-          language: String(raw.language || '').trim(),
-          pages: raw.pages ? Number(raw.pages) || '' : '',
-          collection: String(raw.collection || '').trim(),
-          notes: String(raw.notes || '').trim(),
-          createdAt: raw.createdAt || new Date().toISOString(),
-        }));
-        added++;
+          title: String(raw.title || '').trim().slice(0, 300),
+          author: String(raw.author || 'Sin autor').trim().slice(0, 200),
+          publisher: String(raw.publisher || '').trim().slice(0, 200),
+          place: String(raw.place || '').trim().slice(0, 120),
+          year: String(raw.year || '').trim().slice(0, 30),
+          edition: String(raw.edition || '').trim().slice(0, 120),
+          isbn: String(raw.isbn || '').trim().slice(0, 40),
+          language: String(raw.language || '').trim().slice(0, 80),
+          pages: Number.isFinite(pNum) && pNum > 0 ? Math.min(100000, Math.round(pNum)) : '',
+          collection: String(raw.collection || '').trim().slice(0, 120),
+          notes: String(raw.notes || '').trim().slice(0, 2000),
+          createdAt: String(raw.createdAt || new Date().toISOString()).slice(0, 40),
+        });
       }
-      saveBooks();
-      renderCatalog();
-      showToast(`Se importaron ${added} libro${added === 1 ? '' : 's'} nuevos.`);
+      if (toUpsert.length > 0) {
+        setSyncUI('syncing', 'Importando…');
+        await cloud.upsertBooksBatch(toUpsert);
+        setSyncUI('synced', 'Sincronizado');
+      }
+      showToast(`Se importaron ${toUpsert.length} libro${toUpsert.length === 1 ? '' : 's'} nuevos.`);
     } catch (_) {
       showToast('No se pudo importar el archivo. Verificá el formato.', true);
     } finally {
@@ -3865,6 +3846,7 @@ const qrcode = (function () {
     const gStatus = document.getElementById('gdrive-status-text');
     const gSignIn = document.getElementById('btn-gdrive-signin');
     const gSignOut = document.getElementById('btn-gdrive-signout');
+    const gStandaloneLink = document.getElementById('link-open-standalone-signin');
     const gFolderInput = document.getElementById('gdrive-folder-name');
     const gExcelInput = document.getElementById('gdrive-excel-name');
     const gLastSync = document.getElementById('gdrive-last-sync');
@@ -3872,14 +3854,15 @@ const qrcode = (function () {
     const gLoadBtn = document.getElementById('btn-gdrive-load');
     const gLinkFolder = document.getElementById('link-gdrive-folder');
     const gLinkExcel = document.getElementById('link-gdrive-excel');
-    const gDetails = document.getElementById('gdrive-setup-details');
-    const gClientIdInput = document.getElementById('gdrive-client-id');
-    const gSaveClientIdBtn = document.getElementById('btn-gdrive-save-clientid');
-    const gOriginCode = document.getElementById('gdrive-origin-code');
-    const gCopyOriginBtn = document.getElementById('btn-gdrive-copy-origin');
 
-    if (gOriginCode && location.origin && location.origin !== 'null') {
-      gOriginCode.textContent = location.origin;
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') standaloneUrl.hostname = 'localhost';
+    const isEmbeddedPreview = (() => {
+      try { return window.self !== window.top; } catch (_) { return true; }
+    })();
+    if (gStandaloneLink) {
+      gStandaloneLink.href = standaloneUrl.toString();
+      gStandaloneLink.hidden = !isEmbeddedPreview;
     }
 
     function setGAlert(msg, type = 'error') {
@@ -3889,22 +3872,40 @@ const qrcode = (function () {
       else { gAlert.textContent = msg; gAlert.hidden = false; }
     }
 
+    function showStandaloneFallbackIfNeeded(err) {
+      const code = String(err?.code || err?.message || '');
+      if (
+        isEmbeddedPreview ||
+        code.includes('auth/popup-blocked') ||
+        code.includes('auth/popup-closed-by-user') ||
+        code.includes('auth/cancelled-popup-request') ||
+        code.includes('auth/unauthorized-domain')
+      ) {
+        if (gStandaloneLink) {
+          gStandaloneLink.href = standaloneUrl.toString();
+          gStandaloneLink.hidden = false;
+        }
+      }
+    }
+
     function refreshGDialog() {
       const c = window.ExLibrisCloud;
       if (!c) return;
-      const cfg = c.loadConfig();
-      if (gClientIdInput) gClientIdInput.value = cfg.clientId || '';
+      const cfg = c.loadDrivePrefs();
       if (gFolderInput) gFolderInput.value = cfg.folderName || 'Ex Libris';
       if (gExcelInput) gExcelInput.value = cfg.excelFileName || 'Ex Libris - Catálogo.xlsx';
-      if (gDetails && !cfg.clientId) gDetails.open = true;
 
       const connected = Boolean(state.user);
       if (gSignIn) gSignIn.textContent = connected ? 'Sesión iniciada con Google' : 'Iniciar sesión con Google';
       if (gSignOut) gSignOut.hidden = !connected;
       if (gStatus) {
-        gStatus.innerHTML = connected
-          ? 'Sesión activa con Google. Los cambios se guardan automáticamente como archivo Excel (<code>.xlsx</code>) en tu carpeta de Google Drive.'
-          : 'Iniciá sesión con tu cuenta de Google para crear una carpeta en tu Google Drive y guardar ahí automáticamente tu planilla de Excel (<code>.xlsx</code>). Solo se usa el permiso mínimo <code>drive.file</code>.';
+        if (!c.isConfigured()) {
+          gStatus.textContent = 'La conexión con Google está pendiente de activar las credenciales Web del proyecto.';
+        } else if (connected) {
+          gStatus.textContent = `Sesión activa (${state.user.email || state.user.displayName || 'Google'}). Tus libros y ajustes se sincronizan automáticamente en la nube.`;
+        } else {
+          gStatus.textContent = 'Iniciá sesión con tu cuenta de Google para guardar y sincronizar automáticamente tu catálogo en la nube desde cualquier dispositivo.';
+        }
       }
       if (gLinkFolder) {
         const fUrl = c.getFolderUrl();
@@ -3917,16 +3918,14 @@ const qrcode = (function () {
         else { gLinkExcel.hidden = true; }
       }
       if (gLastSync) {
-        if (cfg.lastSync) {
-          gLastSync.textContent = `Último guardado en Drive: ${new Date(cfg.lastSync).toLocaleString('es-AR')} · Carpeta «${cfg.folderName || 'Ex Libris'}»`;
-        } else {
-          gLastSync.textContent = '';
-        }
+        gLastSync.textContent = cfg.lastSync
+          ? `Último Excel guardado en Drive: ${new Date(cfg.lastSync).toLocaleString('es-AR')} · Carpeta «${cfg.folderName || 'Ex Libris'}»`
+          : '';
       }
     }
 
-    function openGDialog() {
-      setGAlert('');
+    function openGDialog(initialAlert = '') {
+      setGAlert(initialAlert);
       refreshGDialog();
       if (gDialog && !gDialog.open) gDialog.showModal();
     }
@@ -3938,60 +3937,35 @@ const qrcode = (function () {
     document.getElementById('btn-close-gdrive-dialog')?.addEventListener('click', () => gDialog?.close());
     document.getElementById('btn-done-gdrive')?.addEventListener('click', () => gDialog?.close());
 
-    gCopyOriginBtn?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(gOriginCode.textContent.trim());
-        showToast('Origen autorizado copiado.');
-      } catch (_) {
-        showToast('No se pudo copiar automáticamente.', true);
-      }
-    });
-
-    gSaveClientIdBtn?.addEventListener('click', () => {
-      const val = gClientIdInput.value.trim();
-      window.ExLibrisCloud?.saveConfig({ clientId: val });
-      setGAlert('');
-      refreshGDialog();
-      showToast(val ? 'Client ID de Google guardado.' : 'Client ID borrado.');
-    });
-
     gFolderInput?.addEventListener('change', () => {
-      window.ExLibrisCloud?.saveConfig({ folderName: gFolderInput.value.trim() || 'Ex Libris' });
+      window.ExLibrisCloud?.saveDrivePrefs({ folderName: gFolderInput.value.trim() || 'Ex Libris' });
     });
     gExcelInput?.addEventListener('change', () => {
-      window.ExLibrisCloud?.saveConfig({ excelFileName: gExcelInput.value.trim() || 'Ex Libris - Catálogo.xlsx' });
+      window.ExLibrisCloud?.saveDrivePrefs({ excelFileName: gExcelInput.value.trim() || 'Ex Libris - Catálogo.xlsx' });
     });
 
     async function doSignIn() {
-      const typed = gClientIdInput?.value.trim();
-      if (typed && typed !== window.ExLibrisCloud?.loadConfig().clientId) {
-        window.ExLibrisCloud?.saveConfig({ clientId: typed });
-      }
-      if (!window.ExLibrisCloud?.isConfigured()) {
-        openGDialog();
-        setGAlert('Pegá tu Google OAuth Client ID abajo para iniciar sesión con Google.');
-        if (gDetails) gDetails.open = true;
-        gClientIdInput?.focus();
+      const c = window.ExLibrisCloud;
+      if (!c) return;
+      await c.ready();
+      if (!c.isConfigured()) {
+        openGDialog('Falta completar la configuración Web del proyecto en Firebase para habilitar el inicio de sesión.');
         return;
       }
       try {
+        setGAlert('');
         setSyncUI('syncing', 'Conectando…');
-        await window.ExLibrisCloud.signIn();
+        await c.signIn();
         refreshGDialog();
       } catch (err) {
+        showStandaloneFallbackIfNeeded(err);
         setSyncUI('error', 'Sin sesión');
         setGAlert(err?.message || 'No se pudo iniciar sesión con Google.');
-        showToast('No se pudo iniciar sesión con Google.', true);
+        if (!gDialog?.open) openGDialog(err?.message || 'No se pudo iniciar sesión con Google. Si estás en una vista embebida, abrí la app en una pestaña nueva.');
       }
     }
 
-    els.signInBtn?.addEventListener('click', () => {
-      if (!window.ExLibrisCloud?.isConfigured()) {
-        openGDialog();
-        return;
-      }
-      doSignIn();
-    });
+    els.signInBtn?.addEventListener('click', doSignIn);
     gSignIn?.addEventListener('click', doSignIn);
 
     async function doSignOut() {
@@ -4006,74 +3980,97 @@ const qrcode = (function () {
       setGAlert('');
       const folderName = gFolderInput?.value.trim() || 'Ex Libris';
       const excelFileName = gExcelInput?.value.trim() || 'Ex Libris - Catálogo.xlsx';
-      window.ExLibrisCloud?.saveConfig({ folderName, excelFileName });
+      window.ExLibrisCloud?.saveDrivePrefs({ folderName, excelFileName });
       try {
+        await ensureSignedInForSave();
         setSyncUI('syncing', 'Guardando Excel…');
-        const res = await window.ExLibrisCloud.syncBooksToSheet(state.books.map(dehydrateBook), { folderName, excelFileName });
+        const res = await window.ExLibrisCloud.backupExcelToDrive(state.books.map(dehydrateBook), { folderName, excelFileName });
         updateSheetLink();
         refreshGDialog();
         setSyncUI('synced', 'Sincronizado');
-        setGAlert(`Excel guardado en la carpeta «${res?.folderName || folderName}» de tu Google Drive (${state.books.length} libros).`, 'success');
-        showToast(`Excel guardado en Drive/${folderName}.`);
+        setGAlert(`Planilla Excel guardada en la carpeta «${res.folderName}» de tu Google Drive (${state.books.length} libros).`, 'success');
+        showToast(`Excel guardado en Drive/${res.folderName}.`);
       } catch (err) {
-        setSyncUI('error', 'Error sync');
-        setGAlert(err?.message || 'No se pudo guardar el archivo Excel en Drive.');
+        showStandaloneFallbackIfNeeded(err);
+        setSyncUI('error', 'Error Drive');
+        setGAlert(err?.message || 'No se pudo guardar el archivo Excel en Google Drive.');
       }
     });
 
     gLoadBtn?.addEventListener('click', async () => {
       setGAlert('');
       try {
-        setSyncUI('syncing', 'Cargando…');
-        const remote = await window.ExLibrisCloud.loadBooksFromSheet();
+        const cloud = await ensureSignedInForSave();
+        setSyncUI('syncing', 'Importando Drive…');
+        const remoteBooks = await cloud.importExcelFromDrive();
         updateSheetLink();
-        if (remote.length > 0) {
-          state.books = remote.map(hydrateBook);
-          saveBooks(true);
-          renderCatalog();
-          setGAlert(`Catálogo actualizado desde Drive (${remote.length} libros).`, 'success');
-          showToast(`Se trajeron ${remote.length} libros desde Drive.`);
+        if (remoteBooks.length > 0) {
+          await cloud.replaceAllBooks(remoteBooks);
+          setGAlert(`Catálogo actualizado desde el Excel de Drive (${remoteBooks.length} libros).`, 'success');
+          showToast(`Se cargaron ${remoteBooks.length} libros desde Drive.`);
         } else {
-          setGAlert('La planilla en Drive no tiene libros todavía.');
+          setGAlert('La planilla Excel en Drive no tiene libros todavía.');
         }
         refreshGDialog();
         setSyncUI('synced', 'Sincronizado');
       } catch (err) {
-        setSyncUI('error', 'Error sync');
-        setGAlert(err?.message || 'No se pudo leer el archivo Excel de Drive.');
+        showStandaloneFallbackIfNeeded(err);
+        setSyncUI('error', 'Error Drive');
+        setGAlert(err?.message || 'No se pudo leer el archivo Excel de Google Drive.');
       }
     });
 
-    window.ExLibrisCloud?.onSessionChange(async (user) => {
-      state.user = user || null;
-      els.signInBtn.hidden = Boolean(user);
-      els.sessionBox.hidden = !user;
-      refreshGDialog();
-      if (!user) return;
-
-      els.userName.textContent = user.displayName?.split(' ')[0] || 'Salir';
-      if (user.photoURL) { els.avatar.src = user.photoURL; els.avatar.hidden = false; }
-
-      try {
-        setSyncUI('syncing', 'Sincronizando…');
-        const remote = await window.ExLibrisCloud.loadBooksFromSheet();
-        updateSheetLink();
-        if (remote.length === 0 && state.books.length > 0) {
-          await window.ExLibrisCloud.syncBooksToSheet(state.books.map(dehydrateBook));
-          updateSheetLink();
-        } else if (remote.length > 0) {
-          state.books = remote.map(hydrateBook);
-          saveBooks(true);
+    function attachCloudBridge(cloud) {
+      cloud.setUiHooks({
+        onOpenSetupHint: () => openGDialog('Falta completar la configuración Web del proyecto para habilitar el inicio de sesión.'),
+        onBooksSnapshot: (books) => {
+          state.books = books.map(hydrateBook);
+          state.metaDirty = true;
+          window.ExLibrisLabels.clearCaches();
           renderCatalog();
-        }
-        refreshGDialog();
-        setSyncUI('synced', 'Sincronizado');
-      } catch (_) {
-        setSyncUI('error', 'Error sync');
-      }
-    });
-  }
+          setSyncUI('synced', 'Sincronizado');
+        },
+        onSettingsSnapshot: (settings) => {
+          if (!settings) return;
+          state.settings = {
+            libraryName: settings.libraryName || 'Ex Libris',
+            codePrefix: normalizePrefix(settings.codePrefix || 'BIB'),
+          };
+          state.metaDirty = true;
+          renderCatalog();
+        },
+        onSyncError: () => {
+          setSyncUI('error', 'Error sync');
+        },
+      });
 
+      cloud.onSessionChange((user) => {
+        state.user = user || null;
+        els.signInBtn.hidden = Boolean(user);
+        els.sessionBox.hidden = !user;
+        updateSheetLink();
+        refreshGDialog();
+
+        if (!user) {
+          state.books = FALLBACK_SAMPLE_BOOKS.map(hydrateBook);
+          state.settings = { libraryName: 'Ex Libris', codePrefix: 'BIB' };
+          state.selectedIds.clear();
+          state.metaDirty = true;
+          if (els.avatar) els.avatar.hidden = true;
+          renderCatalog();
+          return;
+        }
+
+        els.userName.textContent = user.displayName?.split(' ')[0] || 'Salir';
+        if (user.photoURL) { els.avatar.src = user.photoURL; els.avatar.hidden = false; }
+        else if (els.avatar) { els.avatar.hidden = true; }
+        setSyncUI('syncing', 'Sincronizando…');
+      });
+    }
+
+    if (window.ExLibrisCloud) attachCloudBridge(window.ExLibrisCloud);
+    else window.addEventListener('exlibris-cloud-ready', () => attachCloudBridge(window.ExLibrisCloud), { once: true });
+  }
   function bindEvents() {
     document.getElementById('btn-add-book').addEventListener('click', () => openBookDialog(null));
     document.getElementById('btn-open-batch').addEventListener('click', () => openBatchDialog());
@@ -4083,13 +4080,26 @@ const qrcode = (function () {
       els.settingsDialog.showModal();
     });
 
-    els.btnClearDemo.addEventListener('click', () => {
-      if (!confirm('¿Eliminar los 5 libros de ejemplo?')) return;
-      state.books = state.books.filter((b) => !String(b.id || '').startsWith('demo-'));
-      state.selectedIds.clear();
-      saveBooks();
-      renderCatalog();
-      showToast('Ejemplos eliminados.');
+    els.btnClearDemo.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar los libros de ejemplo?')) return;
+      if (!state.user) {
+        try { localStorage.setItem(STORAGE_KEY_DEMO_DISMISSED, '1'); } catch (_) {}
+        els.demoBanner.hidden = true;
+        state.books = [];
+        renderCatalog();
+        return;
+      }
+      try {
+        const demoIds = state.books.filter((b) => String(b.id || '').startsWith('demo-')).map((b) => b.id);
+        setSyncUI('syncing', 'Guardando…');
+        for (const id of demoIds) await window.ExLibrisCloud.removeBook(id);
+        state.selectedIds.clear();
+        setSyncUI('synced', 'Sincronizado');
+        showToast('Ejemplos eliminados.');
+      } catch (_) {
+        setSyncUI('error', 'Error sync');
+        showToast('No se pudieron eliminar los ejemplos.', true);
+      }
     });
     els.btnDismissDemo.addEventListener('click', () => {
       try { localStorage.setItem(STORAGE_KEY_DEMO_DISMISSED, '1'); } catch (_) {}
@@ -4158,17 +4168,23 @@ const qrcode = (function () {
       els.bookCode.value = generateNextCode(els.bookAuthor.value, els.bookId.value || null);
     });
     els.btnLookupIsbn.addEventListener('click', lookupISBN);
-    els.btnDeleteBook.addEventListener('click', () => {
+    els.btnDeleteBook.addEventListener('click', async () => {
       const id = els.bookId.value;
       const book = state.books.find((b) => b.id === id);
       if (!book || !confirm(`¿Seguro que querés eliminar "${book.title}"?`)) return;
-      state.books = state.books.filter((b) => b.id !== id);
-      state.selectedIds.delete(id);
-      window.ExLibrisLabels.clearCaches();
-      saveBooks();
-      els.bookDialog.close();
-      renderCatalog();
-      showToast('Libro eliminado.');
+      try {
+        const cloud = await ensureSignedInForSave();
+        setSyncUI('syncing', 'Eliminando…');
+        await cloud.removeBook(id);
+        state.selectedIds.delete(id);
+        window.ExLibrisLabels.clearCaches();
+        setSyncUI('synced', 'Sincronizado');
+        els.bookDialog.close();
+        showToast('Libro eliminado.');
+      } catch (err) {
+        setSyncUI('error', 'Error sync');
+        showToast(err?.message || 'No se pudo eliminar el libro.', true);
+      }
     });
     document.getElementById('btn-close-book-dialog').addEventListener('click', () => els.bookDialog.close());
     document.getElementById('btn-cancel-book').addEventListener('click', () => els.bookDialog.close());
@@ -4208,39 +4224,54 @@ const qrcode = (function () {
     document.getElementById('btn-close-batch-dialog').addEventListener('click', () => els.batchDialog.close());
     document.getElementById('btn-cancel-batch').addEventListener('click', () => els.batchDialog.close());
 
-    els.settingsForm.addEventListener('submit', (e) => {
+    els.settingsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      state.settings.libraryName = els.settingLibraryName.value.trim() || 'Ex Libris';
-      state.settings.codePrefix = normalizePrefix(els.settingPrefix.value);
-      state.metaDirty = true;
-      saveSettings();
-      renderCatalog();
-      showToast('Ajustes guardados.');
+      const nextSettings = {
+        libraryName: (els.settingLibraryName.value.trim() || 'Ex Libris').slice(0, 120),
+        codePrefix: normalizePrefix(els.settingPrefix.value),
+      };
+      try {
+        state.settings = nextSettings;
+        state.metaDirty = true;
+        await saveSettings();
+        renderCatalog();
+        showToast('Ajustes guardados.');
+      } catch (_) {}
     });
     if (els.btnExportXlsx) els.btnExportXlsx.addEventListener('click', exportXLSX);
     els.btnExportJson.addEventListener('click', exportJSON);
     els.btnExportCsv.addEventListener('click', exportCSV);
     els.importFileInput.addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));
-    els.btnLoadDemo.addEventListener('click', () => {
-      const existing = new Set(state.books.map((b) => b.code));
-      let added = 0;
-      for (const s of FALLBACK_SAMPLE_BOOKS) {
-        if (!existing.has(s.code)) { state.books.push(hydrateBook(s)); added++; }
+    els.btnLoadDemo.addEventListener('click', async () => {
+      try {
+        const cloud = await ensureSignedInForSave();
+        const existing = new Set(state.books.map((b) => b.code));
+        const toAdd = FALLBACK_SAMPLE_BOOKS.filter((s) => !existing.has(s.code));
+        if (toAdd.length > 0) {
+          setSyncUI('syncing', 'Cargando…');
+          await cloud.upsertBooksBatch(toAdd);
+          setSyncUI('synced', 'Sincronizado');
+        }
+        try { localStorage.removeItem(STORAGE_KEY_DEMO_DISMISSED); } catch (_) {}
+        showToast(toAdd.length ? `Se cargaron ${toAdd.length} libros de ejemplo.` : 'Los ejemplos ya estaban cargados.');
+      } catch (err) {
+        showToast(err?.message || 'Iniciá sesión con Google para guardar ejemplos.', true);
       }
-      try { localStorage.removeItem(STORAGE_KEY_DEMO_DISMISSED); } catch (_) {}
-      saveBooks();
-      renderCatalog();
-      showToast(added ? `Se cargaron ${added} libros de ejemplo.` : 'Los ejemplos ya estaban cargados.');
     });
-    els.btnResetAll.addEventListener('click', () => {
-      if (!confirm('Esto borrará TODOS los libros guardados en este navegador. ¿Continuar?')) return;
-      state.books = [];
-      state.selectedIds.clear();
-      window.ExLibrisLabels.clearCaches();
-      saveBooks();
-      els.settingsDialog.close();
-      renderCatalog();
-      showToast('Catálogo reiniciado.');
+    els.btnResetAll.addEventListener('click', async () => {
+      if (!confirm('Esto borrará TODOS los libros guardados en tu catálogo. ¿Continuar?')) return;
+      try {
+        const cloud = await ensureSignedInForSave();
+        setSyncUI('syncing', 'Reiniciando…');
+        await cloud.replaceAllBooks([]);
+        state.selectedIds.clear();
+        window.ExLibrisLabels.clearCaches();
+        setSyncUI('synced', 'Sincronizado');
+        els.settingsDialog.close();
+        showToast('Catálogo reiniciado.');
+      } catch (err) {
+        showToast(err?.message || 'No se pudo reiniciar el catálogo.', true);
+      }
     });
     document.getElementById('btn-close-settings-dialog').addEventListener('click', () => els.settingsDialog.close());
     document.getElementById('btn-done-settings').addEventListener('click', () => els.settingsDialog.close());
@@ -4604,13 +4635,38 @@ const qrcode = (function () {
   })(window);
   </script>
 
-  <!-- Google Identity Services (OAuth 2.0 en el navegador) + Google Drive API v3 (carpeta + Excel .xlsx) -->
-  <script>
-  (function (global) {
-    'use strict';
+  <!-- Firebase Authentication (Google Sign-In) + Cloud Firestore + Respaldo Excel (.xlsx) en Google Drive -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      query,
+      where,
+      onSnapshot,
+      setDoc,
+      deleteDoc,
+      writeBatch,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-    const STORAGE_KEY = 'exlibris.gdriveConfig.v1';
-    const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    // 127.0.0.1 -> localhost redirect guard (Firebase Auth pre-authorizes localhost, not 127.0.0.1)
+    const standaloneCheck = new URL(window.location.href);
+    if (standaloneCheck.hostname === '127.0.0.1') {
+      standaloneCheck.hostname = 'localhost';
+      window.location.replace(standaloneCheck.toString());
+    }
+
+    const DRIVE_PREFS_KEY = 'exlibris.drivePrefs.v1';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
     const FOLDER_MIME = 'application/vnd.google-apps.folder';
     const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const DEFAULT_FOLDER = 'Ex Libris';
@@ -4618,18 +4674,52 @@ const qrcode = (function () {
     const HEADERS = ['Código','Título','Autor','Editorial','Lugar','Año','Número de edición','ISBN','Idioma','Cantidad de páginas','Colección','Observaciones'];
     const KEYS = ['code','title','author','publisher','place','year','edition','isbn','language','pages','collection','notes'];
 
-    let tokenClient = null;
-    let initClientId = null;
-    let accessToken = null;
-    let tokenExpiresAt = 0;
-    let currentUser = null;
-    const listeners = new Set();
+    const OperationType = Object.freeze({
+      CREATE: 'create',
+      UPDATE: 'update',
+      DELETE: 'delete',
+      LIST: 'list',
+      GET: 'get',
+      WRITE: 'write',
+    });
 
-    function loadConfig() {
+    let app = null;
+    let auth = null;
+    let db = null;
+    let provider = null;
+    let configured = false;
+    let googleDriveAccessToken = null; // In-memory only
+    let unsubBooks = null;
+    let unsubSettings = null;
+    let driveAutoBackupTimer = null;
+    const sessionListeners = new Set();
+    const remoteDocsByBookId = new Map(); // book.id -> { docId, createdAt }
+    let uiHooks = {};
+
+    function handleFirestoreError(error, operationType, path) {
+      const u = auth?.currentUser;
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: u?.uid ?? null,
+          email: u?.email ?? null,
+          emailVerified: u?.emailVerified ?? null,
+          isAnonymous: u?.isAnonymous ?? null,
+          tenantId: u?.tenantId ?? null,
+          providerInfo: u?.providerData?.map((p) => ({ providerId: p.providerId, email: p.email })) || [],
+        },
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      uiHooks.onSyncError?.(errInfo);
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    function loadDrivePrefs() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const raw = JSON.parse(localStorage.getItem(DRIVE_PREFS_KEY) || '{}');
         return {
-          clientId: String(raw.clientId || '').trim(),
           folderId: String(raw.folderId || '').trim(),
           folderName: String(raw.folderName || DEFAULT_FOLDER).trim() || DEFAULT_FOLDER,
           folderUrl: String(raw.folderUrl || '').trim(),
@@ -4640,7 +4730,6 @@ const qrcode = (function () {
         };
       } catch (_) {
         return {
-          clientId: '',
           folderId: '',
           folderName: DEFAULT_FOLDER,
           folderUrl: '',
@@ -4652,80 +4741,177 @@ const qrcode = (function () {
       }
     }
 
-    function saveConfig(patch) {
-      const next = { ...loadConfig(), ...patch };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    function saveDrivePrefs(patch) {
+      const next = { ...loadDrivePrefs(), ...patch };
+      try { localStorage.setItem(DRIVE_PREFS_KEY, JSON.stringify(next)); } catch (_) {}
       return next;
     }
 
-    function notifySession() {
-      listeners.forEach((cb) => {
-        try { cb(currentUser); } catch (_) {}
-      });
+    function sanitizeDocKey(id) {
+      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 90) || 'bk';
     }
 
-    function hasValidToken() {
-      return Boolean(accessToken && Date.now() < tokenExpiresAt - 60000);
+    function docIdFor(uid, bookId) {
+      const existing = remoteDocsByBookId.get(String(bookId));
+      if (existing?.docId) return existing.docId;
+      return `${uid}_${sanitizeDocKey(bookId)}`;
     }
 
-    function ensureTokenClient() {
-      const { clientId } = loadConfig();
-      if (!clientId) throw new Error('Pegá tu Google OAuth Client ID en Configurar Google Drive.');
-      if (!global.google?.accounts?.oauth2) {
-        throw new Error('Google Identity Services todavía no terminó de cargar. Esperá un segundo y volvé a intentar.');
+    function normalizeCodePrefix(prefix) {
+      return String(prefix || 'BIB')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .toUpperCase()
+        .slice(0, 10) || 'BIB';
+    }
+
+    function toFirestoreBookPayload(uid, book) {
+      const id = String(book.id || crypto.randomUUID()).trim().slice(0, 128);
+      const known = remoteDocsByBookId.get(id);
+      const pagesNum = Number(book.pages);
+      const pages = Number.isFinite(pagesNum) && pagesNum > 0 ? Math.min(100000, Math.round(pagesNum)) : 0;
+      const createdAt = (known?.createdAt || String(book.createdAt || '').trim() || new Date().toISOString()).slice(0, 40);
+      return {
+        ownerId: String(uid).slice(0, 128),
+        id,
+        code: (String(book.code || 'BIB-001').trim() || 'BIB-001').slice(0, 60),
+        title: (String(book.title || 'Sin título').trim() || 'Sin título').slice(0, 300),
+        author: String(book.author || '').trim().slice(0, 200),
+        publisher: String(book.publisher || '').trim().slice(0, 200),
+        place: String(book.place || '').trim().slice(0, 120),
+        year: String(book.year || '').trim().slice(0, 30),
+        edition: String(book.edition || '').trim().slice(0, 120),
+        isbn: String(book.isbn || '').trim().slice(0, 40),
+        language: String(book.language || '').trim().slice(0, 80),
+        pages,
+        collection: String(book.collection || '').trim().slice(0, 120),
+        notes: String(book.notes || '').trim().slice(0, 2000),
+        createdAt,
+        updatedAt: serverTimestamp(),
+      };
+    }
+
+    function fromFirestoreBook(data) {
+      return {
+        id: String(data.id || ''),
+        code: String(data.code || ''),
+        title: String(data.title || ''),
+        author: String(data.author || ''),
+        publisher: String(data.publisher || ''),
+        place: String(data.place || ''),
+        year: String(data.year || ''),
+        edition: String(data.edition || ''),
+        isbn: String(data.isbn || ''),
+        language: String(data.language || ''),
+        pages: typeof data.pages === 'number' && data.pages > 0 ? data.pages : '',
+        collection: String(data.collection || ''),
+        notes: String(data.notes || ''),
+        createdAt: String(data.createdAt || ''),
+      };
+    }
+
+    function scheduleAutoDriveBackup(books) {
+      if (!googleDriveAccessToken || !auth?.currentUser) return;
+      clearTimeout(driveAutoBackupTimer);
+      driveAutoBackupTimer = setTimeout(() => {
+        backupExcelToDrive(books, { interactive: false }).catch(() => {});
+      }, 1800);
+    }
+
+    function cleanupFirestoreListeners() {
+      unsubBooks?.();
+      unsubBooks = null;
+      unsubSettings?.();
+      unsubSettings = null;
+      remoteDocsByBookId.clear();
+    }
+
+    function attachAuthenticatedListeners(user) {
+      cleanupFirestoreListeners();
+      if (!user || !db) return;
+
+      const booksQ = query(collection(db, 'books'), where('ownerId', '==', user.uid));
+      unsubBooks = onSnapshot(
+        booksQ,
+        (snap) => {
+          remoteDocsByBookId.clear();
+          const list = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const b = fromFirestoreBook(data);
+            if (b.id) {
+              remoteDocsByBookId.set(b.id, { docId: d.id, createdAt: b.createdAt });
+              list.push(b);
+            }
+          });
+          uiHooks.onBooksSnapshot?.(list);
+          scheduleAutoDriveBackup(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'books')
+      );
+
+      const settingsRef = doc(db, 'librarySettings', user.uid);
+      unsubSettings = onSnapshot(
+        settingsRef,
+        (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            uiHooks.onSettingsSnapshot?.({
+              libraryName: d.libraryName || 'Ex Libris',
+              codePrefix: d.codePrefix || 'BIB',
+            });
+          }
+        },
+        (err) => handleFirestoreError(err, OperationType.GET, `librarySettings/${user.uid}`)
+      );
+    }
+
+    async function signInWithGooglePopup() {
+      const checkUrl = new URL(window.location.href);
+      if (checkUrl.hostname === '127.0.0.1') {
+        checkUrl.hostname = 'localhost';
+        window.location.replace(checkUrl.toString());
+        return null;
       }
-      if (!tokenClient || initClientId !== clientId) {
-        tokenClient = global.google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: SCOPE,
-          callback: () => {},
-        });
-        initClientId = clientId;
+      if (!auth || !provider) throw new Error('Firebase Auth no está configurado todavía.');
+      const result = await signInWithPopup(auth, provider);
+      const cred = GoogleAuthProvider.credentialFromResult(result);
+      if (cred?.accessToken) {
+        googleDriveAccessToken = cred.accessToken;
       }
-      return tokenClient;
+      return result.user;
     }
 
-    function requestToken({ interactive = true } = {}) {
-      if (hasValidToken() && !interactive) return Promise.resolve(accessToken);
-      return new Promise((resolve, reject) => {
-        let tc;
-        try { tc = ensureTokenClient(); } catch (err) { return reject(err); }
-        tc.callback = (resp) => {
-          if (resp?.error) return reject(new Error(resp.error_description || resp.error));
-          accessToken = resp.access_token;
-          tokenExpiresAt = Date.now() + ((Number(resp.expires_in) || 3599) * 1000);
-          resolve(accessToken);
-        };
-        tc.error_callback = (err) => reject(new Error(err?.message || 'Ventana de inicio de sesión cerrada o bloqueada.'));
-        tc.requestAccessToken({ prompt: hasValidToken() ? '' : 'consent' });
-      });
+    async function ensureUser() {
+      if (auth?.currentUser) return auth.currentUser;
+      const u = await signInWithGooglePopup();
+      if (!u) throw new Error('Iniciá sesión con Google para continuar.');
+      return u;
     }
 
-    async function driveFetch(url, init = {}) {
-      let token = hasValidToken() ? accessToken : await requestToken({ interactive: true });
+    // ---- Google Drive API v3 (carpeta + planilla Excel .xlsx usando el token OAuth de Google Sign-In) ----
+    async function ensureDriveToken(interactive = true) {
+      if (googleDriveAccessToken) return googleDriveAccessToken;
+      if (!interactive) throw new Error('Sin token activo de Google Drive.');
+      await signInWithGooglePopup();
+      if (!googleDriveAccessToken) throw new Error('No se obtuvo permiso para Google Drive.');
+      return googleDriveAccessToken;
+    }
+
+    async function driveFetch(url, init = {}, interactive = true) {
+      let token = await ensureDriveToken(interactive);
       const doReq = (t) => fetch(url, {
         ...init,
         headers: { Authorization: `Bearer ${t}`, ...(init.headers || {}) },
       });
       let res = await doReq(token);
-      if (res.status === 401) {
-        accessToken = null;
-        token = await requestToken({ interactive: true });
+      if (res.status === 401 && interactive) {
+        googleDriveAccessToken = null;
+        token = await ensureDriveToken(true);
         res = await doReq(token);
       }
       return res;
-    }
-
-    async function fetchProfile() {
-      const res = await driveFetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,photoLink,emailAddress)');
-      if (!res.ok) return { displayName: 'Google', photoURL: '', email: '' };
-      const data = await res.json();
-      const u = data?.user || {};
-      return {
-        displayName: u.displayName || u.emailAddress || 'Google',
-        photoURL: u.photoLink || '',
-        email: u.emailAddress || '',
-      };
     }
 
     function escQ(s) {
@@ -4737,37 +4923,30 @@ const qrcode = (function () {
       return clean.toLowerCase().endsWith('.xlsx') ? clean : `${clean}.xlsx`;
     }
 
-    async function findOrCreateFolder(folderNameInput) {
-      const cfg = loadConfig();
+    async function findOrCreateFolder(folderNameInput, interactive = true) {
+      const cfg = loadDrivePrefs();
       const targetName = String(folderNameInput || cfg.folderName || DEFAULT_FOLDER).trim() || DEFAULT_FOLDER;
-
       if (cfg.folderId && cfg.folderName === targetName) {
         try {
-          const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cfg.folderId)}?fields=id,name,trashed,webViewLink`);
+          const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cfg.folderId)}?fields=id,name,trashed,webViewLink`, {}, interactive);
           if (r.ok) {
             const d = await r.json();
-            if (d?.id && !d.trashed) {
-              return { id: d.id, name: d.name || targetName, url: d.webViewLink || `https://drive.google.com/drive/folders/${d.id}` };
-            }
+            if (d?.id && !d.trashed) return { id: d.id, name: d.name || targetName, url: d.webViewLink || `https://drive.google.com/drive/folders/${d.id}` };
           }
         } catch (_) {}
       }
-
       const q = `name = '${escQ(targetName)}' and mimeType = '${FOLDER_MIME}' and trashed = false`;
-      const sr = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=5`);
+      const sr = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=5`, {}, interactive);
       if (sr.ok) {
         const sd = await sr.json();
         const found = sd.files?.[0];
-        if (found?.id) {
-          return { id: found.id, name: found.name || targetName, url: found.webViewLink || `https://drive.google.com/drive/folders/${found.id}` };
-        }
+        if (found?.id) return { id: found.id, name: found.name || targetName, url: found.webViewLink || `https://drive.google.com/drive/folders/${found.id}` };
       }
-
       const cr = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name,webViewLink', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: targetName, mimeType: FOLDER_MIME }),
-      });
+      }, interactive);
       if (!cr.ok) {
         const err = await cr.json().catch(() => ({}));
         throw new Error(err?.error?.message || `No se pudo crear la carpeta en Drive (HTTP ${cr.status}).`);
@@ -4776,11 +4955,11 @@ const qrcode = (function () {
       return { id: created.id, name: created.name || targetName, url: created.webViewLink || `https://drive.google.com/drive/folders/${created.id}` };
     }
 
-    async function findExcelFile(folderId, fileName) {
-      const cfg = loadConfig();
+    async function findExcelFile(folderId, fileName, interactive = true) {
+      const cfg = loadDrivePrefs();
       if (cfg.excelFileId) {
         try {
-          const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cfg.excelFileId)}?fields=id,name,trashed,parents,webViewLink`);
+          const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cfg.excelFileId)}?fields=id,name,trashed,parents,webViewLink`, {}, interactive);
           if (r.ok) {
             const d = await r.json();
             if (d?.id && !d.trashed && (!folderId || (d.parents || []).includes(folderId))) {
@@ -4791,13 +4970,11 @@ const qrcode = (function () {
       }
       if (folderId) {
         const q = `'${escQ(folderId)}' in parents and name = '${escQ(fileName)}' and trashed = false`;
-        const sr = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=5`);
+        const sr = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&pageSize=5`, {}, interactive);
         if (sr.ok) {
           const sd = await sr.json();
           const found = sd.files?.[0];
-          if (found?.id) {
-            return { id: found.id, name: found.name || fileName, url: found.webViewLink || `https://drive.google.com/file/d/${found.id}/view` };
-          }
+          if (found?.id) return { id: found.id, name: found.name || fileName, url: found.webViewLink || `https://drive.google.com/file/d/${found.id}/view` };
         }
       }
       return null;
@@ -4828,7 +5005,7 @@ const qrcode = (function () {
       };
       return rows.slice(1)
         .map((r) => ({
-          id: (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+          id: crypto.randomUUID ? crypto.randomUUID() : `bk-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           code: idx.code >= 0 ? String(r[idx.code] || '').trim() : '',
           title: idx.title >= 0 ? String(r[idx.title] || '').trim() : '',
           author: idx.author >= 0 ? String(r[idx.author] || '').trim() : '',
@@ -4846,107 +5023,216 @@ const qrcode = (function () {
         .filter((b) => b.title);
     }
 
-    global.ExLibrisCloud = {
-      isConfigured: () => Boolean(loadConfig().clientId),
-      loadConfig,
-      saveConfig,
-      signIn: async () => {
-        await requestToken({ interactive: true });
-        currentUser = await fetchProfile();
-        notifySession();
-        return currentUser;
-      },
-      signOut: async () => {
-        const tok = accessToken;
-        accessToken = null;
-        tokenExpiresAt = 0;
-        currentUser = null;
-        if (tok && global.google?.accounts?.oauth2?.revoke) {
-          try { global.google.accounts.oauth2.revoke(tok, () => {}); } catch (_) {}
+    async function backupExcelToDrive(books, options = {}) {
+      const interactive = options.interactive !== false;
+      const cfg = loadDrivePrefs();
+      const folderName = String(options.folderName || cfg.folderName || DEFAULT_FOLDER).trim() || DEFAULT_FOLDER;
+      const fileName = ensureXlsxExt(options.excelFileName || cfg.excelFileName || DEFAULT_FILE);
+      const xlsxBytes = window.ExLibrisXlsx.buildXlsxBytes(booksToRows(books), 'Catálogo');
+      const folder = await findOrCreateFolder(folderName, interactive);
+      const existing = await findExcelFile(folder.id, fileName, interactive);
+
+      let saved;
+      if (existing) {
+        const r = await driveFetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=media&fields=id,name,webViewLink`,
+          { method: 'PATCH', headers: { 'Content-Type': XLSX_MIME }, body: xlsxBytes },
+          interactive
+        );
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `No se pudo actualizar el Excel en Drive (HTTP ${r.status}).`);
         }
-        notifySession();
+        saved = await r.json();
+      } else {
+        const boundary = `exlibris_${Date.now().toString(36)}`;
+        const metadata = JSON.stringify({ name: fileName, parents: [folder.id], mimeType: XLSX_MIME });
+        const bodyBlob = new Blob([
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
+          `--${boundary}\r\nContent-Type: ${XLSX_MIME}\r\n\r\n`,
+          xlsxBytes,
+          `\r\n--${boundary}--`,
+        ], { type: `multipart/related; boundary=${boundary}` });
+        const r = await driveFetch(
+          'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
+          { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body: bodyBlob },
+          interactive
+        );
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `No se pudo guardar el Excel en Drive (HTTP ${r.status}).`);
+        }
+        saved = await r.json();
+      }
+      const fileUrl = saved.webViewLink || `https://drive.google.com/file/d/${saved.id}/view`;
+      saveDrivePrefs({
+        folderId: folder.id,
+        folderName: folder.name,
+        folderUrl: folder.url,
+        excelFileId: saved.id,
+        excelFileName: saved.name || fileName,
+        excelFileUrl: fileUrl,
+        lastSync: new Date().toISOString(),
+      });
+      return { folderId: folder.id, folderName: folder.name, folderUrl: folder.url, fileId: saved.id, fileName: saved.name || fileName, fileUrl };
+    }
+
+    async function importExcelFromDrive() {
+      const cfg = loadDrivePrefs();
+      let file = cfg.excelFileId ? await findExcelFile(null, cfg.excelFileName, true) : null;
+      if (!file && cfg.folderId) file = await findExcelFile(cfg.folderId, ensureXlsxExt(cfg.excelFileName), true);
+      if (!file) {
+        const folder = await findOrCreateFolder(cfg.folderName, true);
+        saveDrivePrefs({ folderId: folder.id, folderName: folder.name, folderUrl: folder.url });
+        file = await findExcelFile(folder.id, ensureXlsxExt(cfg.excelFileName), true);
+      }
+      if (!file) return [];
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`, {}, true);
+      if (!res.ok) throw new Error(`No se pudo descargar el Excel de Drive (HTTP ${res.status}).`);
+      const rows = await window.ExLibrisXlsx.parseXlsxBytes(await res.arrayBuffer());
+      saveDrivePrefs({ excelFileId: file.id, excelFileName: file.name, excelFileUrl: file.url, lastSync: new Date().toISOString() });
+      return rowsToBooks(rows);
+    }
+
+    const initPromise = (async () => {
+      try {
+        const res = await fetch('./firebase-applet-config.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg?.apiKey || !cfg?.projectId) return;
+        app = initializeApp(cfg);
+        db = getFirestore(app, cfg.firestoreDatabaseId || 'ex-libris-db');
+        auth = getAuth(app);
+        provider = new GoogleAuthProvider();
+        provider.addScope(DRIVE_SCOPE);
+        configured = true;
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) {
+            googleDriveAccessToken = null;
+            cleanupFirestoreListeners();
+          } else {
+            attachAuthenticatedListeners(user);
+          }
+          sessionListeners.forEach((cb) => {
+            try { cb(user); } catch (_) {}
+          });
+        });
+      } catch (err) {
+        console.warn('Firebase configuration not loaded yet:', err);
+      }
+    })();
+
+    window.ExLibrisCloud = {
+      ready: () => initPromise,
+      isConfigured: () => configured,
+      getCurrentUser: () => auth?.currentUser || null,
+      setUiHooks: (hooks) => { uiHooks = hooks || {}; },
+      openSetupHint: () => uiHooks.onOpenSetupHint?.(),
+      loadDrivePrefs,
+      saveDrivePrefs,
+      signIn: signInWithGooglePopup,
+      signOut: async () => {
+        googleDriveAccessToken = null;
+        cleanupFirestoreListeners();
+        if (auth) await signOut(auth);
       },
       onSessionChange: (cb) => {
-        listeners.add(cb);
-        cb(currentUser);
-        return () => listeners.delete(cb);
+        sessionListeners.add(cb);
+        initPromise.then(() => cb(auth?.currentUser || null));
+        return () => sessionListeners.delete(cb);
       },
-      loadBooksFromSheet: async () => {
-        const cfg = loadConfig();
-        let file = cfg.excelFileId ? await findExcelFile(null, cfg.excelFileName) : null;
-        if (!file && cfg.folderId) file = await findExcelFile(cfg.folderId, ensureXlsxExt(cfg.excelFileName));
-        if (!file) {
-          const folder = await findOrCreateFolder(cfg.folderName);
-          saveConfig({ folderId: folder.id, folderName: folder.name, folderUrl: folder.url });
-          file = await findExcelFile(folder.id, ensureXlsxExt(cfg.excelFileName));
+      upsertBook: async (book) => {
+        const u = await ensureUser();
+        const payload = toFirestoreBookPayload(u.uid, book);
+        const docId = docIdFor(u.uid, payload.id);
+        const isExisting = remoteDocsByBookId.has(payload.id);
+        try {
+          await setDoc(doc(db, 'books', docId), payload);
+        } catch (err) {
+          handleFirestoreError(err, isExisting ? OperationType.UPDATE : OperationType.CREATE, `books/${docId}`);
         }
-        if (!file) return [];
-        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
-        if (!res.ok) throw new Error(`No se pudo leer el Excel de Drive (HTTP ${res.status}).`);
-        const rows = await global.ExLibrisXlsx.parseXlsxBytes(await res.arrayBuffer());
-        saveConfig({ excelFileId: file.id, excelFileName: file.name, excelFileUrl: file.url, lastSync: new Date().toISOString() });
-        return rowsToBooks(rows);
       },
-      syncBooksToSheet: async (books, options = {}) => {
-        const cfg = loadConfig();
-        const folderName = String(options.folderName || cfg.folderName || DEFAULT_FOLDER).trim() || DEFAULT_FOLDER;
-        const fileName = ensureXlsxExt(options.excelFileName || cfg.excelFileName || DEFAULT_FILE);
-        const xlsxBytes = global.ExLibrisXlsx.buildXlsxBytes(booksToRows(books), 'Catálogo');
-        const folder = await findOrCreateFolder(folderName);
-        const existing = await findExcelFile(folder.id, fileName);
-
-        let saved;
-        if (existing) {
-          const r = await driveFetch(
-            `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=media&fields=id,name,webViewLink`,
-            { method: 'PATCH', headers: { 'Content-Type': XLSX_MIME }, body: xlsxBytes }
-          );
-          if (!r.ok) {
-            const err = await r.json().catch(() => ({}));
-            throw new Error(err?.error?.message || `No se pudo actualizar el Excel en Drive (HTTP ${r.status}).`);
+      upsertBooksBatch: async (books) => {
+        const u = await ensureUser();
+        const CHUNK = 400;
+        for (let i = 0; i < books.length; i += CHUNK) {
+          const slice = books.slice(i, i + CHUNK);
+          const batch = writeBatch(db);
+          for (const b of slice) {
+            const payload = toFirestoreBookPayload(u.uid, b);
+            const docId = docIdFor(u.uid, payload.id);
+            batch.set(doc(db, 'books', docId), payload);
           }
-          saved = await r.json();
-        } else {
-          const boundary = `exlibris_${Date.now().toString(36)}`;
-          const metadata = JSON.stringify({ name: fileName, parents: [folder.id], mimeType: XLSX_MIME });
-          const bodyBlob = new Blob([
-            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
-            `--${boundary}\r\nContent-Type: ${XLSX_MIME}\r\n\r\n`,
-            xlsxBytes,
-            `\r\n--${boundary}--`,
-          ], { type: `multipart/related; boundary=${boundary}` });
-          const r = await driveFetch(
-            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
-            { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body: bodyBlob }
-          );
-          if (!r.ok) {
-            const err = await r.json().catch(() => ({}));
-            throw new Error(err?.error?.message || `No se pudo guardar el Excel en Drive (HTTP ${r.status}).`);
+          try {
+            await batch.commit();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'books');
           }
-          saved = await r.json();
         }
-        const fileUrl = saved.webViewLink || `https://drive.google.com/file/d/${saved.id}/view`;
-        saveConfig({
-          folderId: folder.id,
-          folderName: folder.name,
-          folderUrl: folder.url,
-          excelFileId: saved.id,
-          excelFileName: saved.name || fileName,
-          excelFileUrl: fileUrl,
-          lastSync: new Date().toISOString(),
-        });
-        return { folderId: folder.id, folderName: folder.name, folderUrl: folder.url, fileId: saved.id, fileName: saved.name || fileName, fileUrl };
       },
+      removeBook: async (bookId) => {
+        const u = await ensureUser();
+        const docId = docIdFor(u.uid, bookId);
+        try {
+          await deleteDoc(doc(db, 'books', docId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `books/${docId}`);
+        }
+      },
+      replaceAllBooks: async (books) => {
+        const u = await ensureUser();
+        const nextIds = new Set(books.map((b) => String(b.id)));
+        const ops = [];
+        for (const [oldBookId, meta] of remoteDocsByBookId.entries()) {
+          if (!nextIds.has(oldBookId)) ops.push({ type: 'del', docId: meta.docId });
+        }
+        for (const b of books) {
+          const payload = toFirestoreBookPayload(u.uid, b);
+          ops.push({ type: 'set', docId: docIdFor(u.uid, payload.id), payload });
+        }
+        const CHUNK = 400;
+        for (let i = 0; i < ops.length; i += CHUNK) {
+          const batch = writeBatch(db);
+          for (const op of ops.slice(i, i + CHUNK)) {
+            if (op.type === 'del') batch.delete(doc(db, 'books', op.docId));
+            else batch.set(doc(db, 'books', op.docId), op.payload);
+          }
+          try {
+            await batch.commit();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'books');
+          }
+        }
+      },
+      saveUserSettings: async (settings) => {
+        const u = await ensureUser();
+        const path = `librarySettings/${u.uid}`;
+        const payload = {
+          ownerId: String(u.uid).slice(0, 128),
+          libraryName: (String(settings.libraryName || 'Ex Libris').trim() || 'Ex Libris').slice(0, 120),
+          codePrefix: normalizeCodePrefix(settings.codePrefix),
+          updatedAt: serverTimestamp(),
+        };
+        try {
+          await setDoc(doc(db, 'librarySettings', u.uid), payload);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.WRITE, path);
+        }
+      },
+      backupExcelToDrive,
+      importExcelFromDrive,
       getSpreadsheetUrl: () => {
-        const cfg = loadConfig();
+        const cfg = loadDrivePrefs();
         return cfg.excelFileUrl || (cfg.excelFileId ? `https://drive.google.com/file/d/${cfg.excelFileId}/view` : null);
       },
       getFolderUrl: () => {
-        const cfg = loadConfig();
+        const cfg = loadDrivePrefs();
         return cfg.folderUrl || (cfg.folderId ? `https://drive.google.com/drive/folders/${cfg.folderId}` : null);
       },
     };
-  })(window);
+
+    window.dispatchEvent(new CustomEvent('exlibris-cloud-ready'));
   </script>
 </body>
 </html>

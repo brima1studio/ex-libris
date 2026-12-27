@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "ex-libris-brima-2026",
+    "production": "ex-libris-brima-2026"
+  }
+}
