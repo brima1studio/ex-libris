@@ -3,59 +3,112 @@
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-264639.svg)](LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/Demo-GitHub%20Pages-a44a3f.svg)](https://brima1studio.github.io/ex-libris/)
 
-Aplicación web **open-source**, autocontenida y sin servidor para organizar tu biblioteca personal, gestionar datos bibliográficos completos y generar etiquetas imprimibles con código QR, código de barras y tejuelos de lomo.
+**Ex Libris** es una aplicación web abierta y autocontenida para organizar una biblioteca personal. Permite registrar libros, obtener metadatos por ISBN, buscar y filtrar el catálogo e imprimir etiquetas con QR, código de barras y tejuelos de lomo.
 
-👉 **Probalo en vivo:** https://brima1studio.github.io/ex-libris/
+**[Abrir la aplicación](https://brima1studio.github.io/ex-libris/)**
 
----
+## Características
 
-## Características principales
-
-- **Catálogo bibliográfico completo:** registrá título, autor/a, ISBN (con búsqueda automática de metadatos), editorial, lugar, año, edición, páginas, idioma, colección, código interno y notas (ubicación, estado, préstamos o dedicatorias).
-- **Etiquetas imprimibles listas para usar:**
-  - **Ex Libris + QR** (`8,2 × 4,2 cm`) para guarda interior.
-  - **Código de barras Code 128** (`8,2 × 4,4 cm`).
-  - **Tejuelo de lomo con QR** (`3,6 × 5,2 cm`).
-- **Impresión individual y en lote (A4):** descargá cada etiqueta en **SVG** o **PNG** en alta resolución, o imprimí hojas A4 completas con múltiples copias y selección personalizada.
-- **Búsqueda y vistas flexibles:** búsqueda instantánea (atajo `/`), filtros por colección e idioma, ordenamiento por múltiples criterios y cambio entre vista de **tarjetas** y **tabla**.
-- **Fichas y citas APA:** copiá la ficha completa o la referencia bibliográfica en formato APA con un clic.
-- **Sincronización en la nube (Firebase + Google Cloud, plan gratuito):** iniciá sesión con tu cuenta de Google en un clic mediante **Firebase Authentication** para sincronizar en tiempo real tus libros y ajustes en **Cloud Firestore** (`ex-libris-db`), protegido por reglas estrictas por usuario (`firestore.rules`).
-- **Respaldo y portabilidad en Excel (`.xlsx`):** exportá e importá tu catálogo localmente en **Excel (`.xlsx`)**, **JSON** o **CSV** sin dependencias externas, y guardá o actualizá automáticamente una copia Excel (`.xlsx`) dentro de una carpeta propia en tu **Google Drive**.
-
----
+- Registro bibliográfico completo: título, autoría, ISBN, editorial, lugar y año, edición, páginas, idioma, colección, código interno y notas.
+- Obtención automática de metadatos de libros a partir del ISBN.
+- Buscador instantáneo y filtros por colección e idioma.
+- Ordenamiento por distintos campos y vistas de tarjetas o tabla.
+- Fichas completas y referencias bibliográficas en formato APA.
+- Etiquetas personalizadas: Ex Libris con QR, código de barras Code 128 y tejuelo de lomo con QR.
+- Exportación individual en SVG o PNG de alta resolución.
+- Impresión individual y hojas A4 con múltiples copias y selección personalizada.
+- Almacenamiento local para usar la aplicación sin crear una cuenta.
+- Sincronización opcional con Firebase y Google Sheets.
+- Exportación e importación de catálogos en XLSX, JSON y CSV.
 
 ## Uso rápido
 
-### En línea
-Abrí directamente [https://brima1studio.github.io/ex-libris/](https://brima1studio.github.io/ex-libris/) desde cualquier navegador moderno y tocá **Conectar Google** para guardar y sincronizar tu catálogo personal.
+### Versión publicada
 
-### En local
-No requiere compilación ni instalación de dependencias:
+Entrá a la [demostración en GitHub Pages](https://brima1studio.github.io/ex-libris/). El navegador moderno puede almacenar el catálogo localmente sin instalación ni compilación.
+
+### Ejecución local
+
+No se necesitan dependencias ni pasos de build:
 
 ```bash
 git clone https://github.com/brima1studio/ex-libris.git
 cd ex-libris
-# Levantá un servidor estático local en localhost (requerido por Firebase Auth):
 python3 -m http.server 8080
 ```
 
-Luego visitá `http://localhost:8080` (usá `localhost`, no `127.0.0.1`).
+Abrí `http://localhost:8080`. Usá `localhost` en lugar de `127.0.0.1` para que Firebase Authentication y las funciones del navegador funcionen correctamente.
 
----
+## Datos y sincronización
 
-## Publicar tu propia copia con tu proyecto Firebase
+Ex Libris ofrece tres formas de conservar el catálogo:
 
-1. Hacé un **Fork** de este repositorio y activá **Settings → Pages** (rama `main`, carpeta `/`).
-2. Creá un proyecto gratuito (plan Spark, sin facturación) en [Firebase Console](https://console.firebase.google.com/?utm_source=antigravity), habilitá **Authentication → Google** (autorizando tu dominio `<tu-usuario>.github.io`) y creá una base de datos **Cloud Firestore**.
-3. Actualizá [`firebase-applet-config.json`](firebase-applet-config.json) con la configuración de tu Web App y publicá las reglas de seguridad de [`firestore.rules`](firestore.rules).
+| Método | Uso principal | Requisitos |
+|---|---|---|
+| **Almacenamiento local** | Trabajo privado sin cuenta | Navegador moderno |
+| **Firebase** | Sincronización en tiempo real entre dispositivos | Proyecto Firebase propio |
+| **Google Sheets** | Copia editable y importación/exportación | Apps Script y una hoja propia |
 
----
+Los formatos XLSX, JSON y CSV permiten migrar o respaldar el catálogo manualmente.
+
+### Firebase
+
+1. Creá un proyecto gratuito en [Firebase Console](https://console.firebase.google.com/).
+2. Habilitá **Authentication → Sign-in method → Google**.
+3. Agregá el dominio de tu publicación GitHub Pages a los dominios autorizados.
+4. Creá una base de datos **Cloud Firestore**.
+5. Copiá la configuración de tu Web App en [`firebase-applet-config.json`](firebase-applet-config.json).
+6. Desplegá las reglas de [`firestore.rules`](firestore.rules) en tu proyecto.
+
+El catálogo sincronizado se almacena en la base de datos configurada y las reglas deben mantener el acceso restringido a cada usuario.
+
+### Google Sheets
+
+El conector disponible en [`apps-script/Code.gs`](apps-script/Code.gs) permite enviar el catálogo a una hoja de cálculo propia:
+
+1. Creá o abrí una hoja en Google Sheets.
+2. Entrá en **Extensiones → Apps Script**.
+3. Reemplazá el contenido por el de `apps-script/Code.gs` y guardalo.
+4. Elegí **Implementar → Nueva implementación → Aplicación web**.
+5. Configurá **Ejecutar como: Yo** y **Quién tiene acceso: Cualquier persona**.
+6. Copiá la URL que termina en `/exec` y configurala en Ex Libris.
+
+Para restringir el acceso al conector, definí un valor en `SECRET_TOKEN` dentro de `Code.gs` y utilizá la misma clave en Ex Libris.
+
+## Publicar tu propia copia
+
+1. Hacé un Fork del repositorio.
+2. En **Settings → Pages**, seleccioná la rama `main` y la carpeta raíz (`/`).
+3. Si usás Firebase, reemplazá `firebase-applet-config.json` con los datos de tu proyecto.
+4. Publicá las reglas de seguridad incluidas en `firestore.rules`.
+
+No es necesario incluir Firebase para usar Ex Libris: el modo local seguirá disponible.
+
+## Privacidad y portabilidad
+
+- Los datos locales pertenecen al navegador y pueden exportarse en formatos abiertos.
+- Firebase y Google Sheets son integraciones opcionales configuradas por el usuario.
+- Las credenciales incluidas en `firebase-applet-config.json` identifican una aplicación web de Firebase; las credenciales administrativas no deben agregarse al repositorio.
+- Las reglas de Firestore son parte de la protección: no reemplazan una revisión ni una configuración segura de cada proyecto.
 
 ## Contribuir
 
-¡Las contribuciones son bienvenidas! Revisá [CONTRIBUTING.md](CONTRIBUTING.md) para ver cómo proponer mejoras, reportar errores o enviar un Pull Request.
+Las contribuciones son bienvenidas. Consultá [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de enviar una propuesta.
 
----
+```bash
+python3 -m http.server 8080
+```
+
+Verificá escritorio y móvil, creación y edición de libros, búsquedas, importación/exportación y la vista de impresión A4.
+
+## Estructura principal
+
+- `index.html`: interfaz, estilos y lógica de la aplicación.
+- `firebase-applet-config.json`: configuración pública de Firebase del proyecto de demostración.
+- `firestore.rules`: reglas de acceso a la base de datos.
+- `apps-script/Code.gs`: conector para Google Sheets.
+- `CONTRIBUTING.md`: pautas para colaborar.
+- `LICENSE`: licencia MIT.
 
 ## Licencia
 
