@@ -19,8 +19,8 @@ Aplicación web **open-source**, autocontenida y sin servidor para organizar tu 
 - **Impresión individual y en lote (A4):** descargá cada etiqueta en **SVG** o **PNG** en alta resolución, o imprimí hojas A4 completas con múltiples copias y selección personalizada.
 - **Búsqueda y vistas flexibles:** búsqueda instantánea (atajo `/`), filtros por colección e idioma, ordenamiento por múltiples criterios y cambio entre vista de **tarjetas** y **tabla**.
 - **Fichas y citas APA:** copiá la ficha completa o la referencia bibliográfica en formato APA con un clic.
-- **Privacidad y portabilidad:** tus datos se guardan localmente en el navegador (`localStorage`) y podés exportar/importar copias de seguridad en **JSON** o **CSV** (compatible con Excel y Google Sheets).
-- **Sincronización opcional con Google Drive / Google Sheets:** conectá una hoja de cálculo propia directamente desde el navegador usando Google Identity Services (OAuth 2.0 en el cliente, sin servidor ni secretos).
+- **Privacidad y portabilidad:** tus datos se guardan localmente en el navegador (`localStorage`) y podés exportar/importar copias de seguridad en **Excel (`.xlsx`)**, **JSON** o **CSV** sin dependencias externas.
+- **Google Drive en la nube (carpeta + Excel `.xlsx`):** iniciá sesión con tu cuenta de Google para crear automáticamente una carpeta en tu Google Drive y guardar/actualizar adentro tu planilla de Excel (`.xlsx`), usando OAuth 2.0 en el navegador con permiso mínimo (`drive.file`).
 
 ---
 
@@ -52,30 +52,17 @@ Luego visitá `http://localhost:8080`.
 
 ---
 
-## Configuración opcional de Google Drive / Google Sheets
+## Guardar en Google Drive (carpeta + planilla Excel `.xlsx`)
 
-Ex Libris ofrece **dos formas** de sincronizar tu biblioteca con Google Sheets:
+Ex Libris permite **iniciar sesión con Google** (sin Firebase ni servidor propio) y guardar automáticamente tu biblioteca en una carpeta de tu Google Drive como archivo Excel real (`.xlsx`):
 
-### Opción 1 (Fácil y recomendada): Enlace rápido con Apps Script
-No requiere Google Cloud Console ni configurar OAuth:
-
-1. Abrí tu hoja en [Google Sheets](https://sheets.new) y entrá en **Extensiones → Apps Script**.
-2. Copiá el código desde el botón **Copiar código Apps Script** dentro de la app (o desde [`apps-script/Code.gs`](apps-script/Code.gs)), pegalo en el editor y guardalo.
-3. Tocá **Implementar → Nueva implementación → Aplicación web**:
-   - **Ejecutar como:** Yo
-   - **Quién tiene acceso:** Cualquier persona
-4. Copiá la URL que termina en `/exec` y pegala en **Google Drive → Enlace rápido** dentro de Ex Libris.
-5. Opcional: usá **Copiar link de configuración** para abrir la misma conexión en tu celular u otra computadora.
-
-### Opción 2 (Avanzada): Google OAuth directo
-Si preferís autenticación OAuth 2.0 directa con tu cuenta de Google:
-
-1. Creá un proyecto en [Google Cloud Console](https://console.cloud.google.com/) y habilitá **Google Sheets API** y **Google Drive API**.
+1. Creá o elegí un proyecto en [Google Cloud Console](https://console.cloud.google.com/) y habilitá únicamente **Google Drive API**.
 2. En **APIs y servicios → Credenciales**, creá un **ID de cliente de OAuth** de tipo **Aplicación web**.
 3. Agregá tu origen autorizado (por ejemplo `https://brima1studio.github.io` o `http://localhost:8080`).
-4. En **Google Drive → Google OAuth**, pegá tu Client ID público (`*.apps.googleusercontent.com`) y tocá **Conectar con Google** (se guarda automáticamente).
+4. En Ex Libris, tocá **Continuar con Google** (o **Ajustes → Configurar Google Drive**), pegá tu Client ID público (`*.apps.googleusercontent.com`) y guardalo.
+5. Tocá **Iniciar sesión con Google**. Se crea automáticamente la carpeta (por defecto `Ex Libris`) y el archivo Excel (por defecto `Ex Libris - Catálogo.xlsx`), que se actualiza automáticamente cada vez que agregás, editás o borrás libros.
 
-> Nunca ingreses un *client secret*: la autenticación OAuth funciona íntegramente en el navegador con permisos mínimos (`spreadsheets` y `drive.file`).
+> Nunca ingreses un *client secret*: la autenticación OAuth funciona íntegramente en el navegador con el permiso mínimo `drive.file` (la app solo ve la carpeta y los archivos que crea).
 
 ---
 
