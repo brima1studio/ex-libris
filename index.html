@@ -1953,10 +1953,69 @@ dialog::backdrop {
   text-overflow: ellipsis;
 }
 
+.a4-slot-label-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #FFFFFF;
+}
+
+.a4-slot-label-wrap .label-card {
+  box-shadow: none;
+  margin: 0;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.a4-slot-label-wrap .label-exlibris {
+  max-width: 82mm;
+}
+
+.a4-slot-label-wrap .label-exlibris-inner {
+  grid-template-columns: 20mm 1fr;
+  gap: 2.2mm;
+  padding: 2mm;
+}
+
+.a4-slot-label-wrap .label-exlibris-qr svg {
+  width: 20mm;
+  height: 20mm;
+}
+
+.a4-slot-label-wrap .label-barcode {
+  max-width: 82mm;
+  padding: 2mm 2.5mm;
+}
+
+.a4-slot-label-wrap .label-barcode-svg svg {
+  width: 100%;
+  max-height: 12mm;
+}
+
+.a4-slot-label-wrap .label-spine {
+  max-width: 36mm;
+  padding: 0 1mm 1mm;
+}
+
+.a4-slot-label-wrap .label-spine-top {
+  width: calc(100% + 2mm);
+}
+
+.a4-slot-label-wrap .label-spine-qr svg {
+  width: 18mm;
+  height: 18mm;
+}
+
 .a4-slot-remove {
   position: absolute;
   top: 5px;
   right: 4px;
+  z-index: 2;
   width: 20px;
   height: 20px;
   padding: 0;
@@ -4220,10 +4279,8 @@ var qrcode = (function () {
         slotsHTML.push(`
           <div class="a4-slot is-filled">
             ${removeBtn}
-            <div class="a4-slot-card">
-              <span class="a4-slot-code">${esc(b.code)}</span>
-              <span class="a4-slot-title">${esc(b.title)}</span>
-              <span class="a4-slot-author">${esc(b.author)}</span>
+            <div class="a4-slot-label-wrap">
+              ${window.ExLibrisLabels.renderLabelHTML(b, template, state.settings.libraryName)}
             </div>
           </div>`);
       }
