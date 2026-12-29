@@ -1756,47 +1756,359 @@ dialog::backdrop {
 }
 
 /* ==========================================================================
-   Impresión A4 — solo etiquetas con guías de corte
+   Cola de impresión A4 — vista previa de hoja y barra de progreso
+   ========================================================================== */
+.sheet-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  margin-inline-start: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--brima-blue, #2948B8);
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.sheet-badge.is-full {
+  background: var(--brima-green, #00A859);
+}
+
+.a4-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-end: 14px;
+  padding: 10px 12px;
+  background: var(--brima-off-white, #F5F5F5);
+  border: 1px solid var(--border-subtle, #E5E5E5);
+}
+
+.a4-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.a4-status-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-primary, #0A0A0A);
+}
+
+.a4-status-text.is-full {
+  color: #007A40;
+  font-weight: 600;
+}
+
+.a4-progress-track {
+  width: 100%;
+  height: 6px;
+  background: #E0E0E0;
+  overflow: hidden;
+}
+
+.a4-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00A859 0%, #2948B8 100%);
+  transition: width 180ms ease;
+}
+
+.a4-pages-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 54vh;
+  overflow: auto;
+  padding: 14px;
+  background: #E9E9E9;
+  border: 1px solid var(--border-subtle, #E5E5E5);
+}
+
+.a4-sheet-preview {
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 12px;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 720px;
+}
+
+.a4-sheet-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #595959;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-block-end: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #ECECEC;
+}
+
+.a4-sheet-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.a4-sheet-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.a4-sheet-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.a4-slot {
+  position: relative;
+  border: 1px dashed #BDBDBD;
+  background: #FAFAFA;
+  min-height: 82px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.a4-slot.is-filled {
+  border: 1px solid #0A0A0A;
+  background: #FFFFFF;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.a4-slot.is-skipped {
+  background: repeating-linear-gradient(
+    -45deg,
+    #F3F3F3,
+    #F3F3F3 5px,
+    #E6E6E6 5px,
+    #E6E6E6 10px
+  );
+  color: #737373;
+  border-style: solid;
+  border-color: #DCDCDC;
+}
+
+.a4-slot-placeholder {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #737373;
+  text-align: center;
+}
+
+.a4-slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 26px 8px 10px;
+  min-height: 80px;
+  justify-content: center;
+  border-top: 3px solid transparent;
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(90deg, #00A859 0%, #2948B8 100%) border-box;
+}
+
+.a4-slot-code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #2948B8;
+}
+
+.a4-slot-title {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.a4-slot-author {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.74rem;
+  color: #404040;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a4-slot-remove {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #D4D4D4;
+  background: #FFFFFF;
+  color: #404040;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a4-slot-remove:hover {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  border-color: #0A0A0A;
+}
+
+.a4-print-options {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-start: 10px;
+  flex-wrap: wrap;
+}
+
+.a4-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #404040);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Impresión A4 — solo hojas de etiquetas con guías de corte exactas
    ========================================================================== */
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 6mm;
 }
 
 @media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
   html, body {
     background: #FFFFFF !important;
     margin: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    width: auto !important;
   }
 
   .site-header,
   .main-content,
   .site-footer,
   .toast-container,
-  dialog {
+  dialog,
+  dialog::backdrop {
     display: none !important;
+    visibility: hidden !important;
   }
 
   .print-sheet {
-    display: flex !important;
-    flex-wrap: wrap;
-    gap: 5mm;
-    align-content: flex-start;
-    justify-content: flex-start;
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+  }
+
+  .print-page {
+    display: grid !important;
+    justify-content: center;
+    align-content: start;
+    box-sizing: border-box;
     width: 100%;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-page--exlibris {
+    grid-template-columns: repeat(2, 84.5mm);
+    column-gap: 5mm;
+    row-gap: 2.5mm;
+  }
+
+  .print-page--barcode {
+    grid-template-columns: repeat(2, 84.5mm);
+    column-gap: 5mm;
+    row-gap: 5mm;
+  }
+
+  .print-page--spine {
+    grid-template-columns: repeat(4, 38.5mm);
+    column-gap: 5mm;
+    row-gap: 2mm;
   }
 
   .print-sheet .label-cut-frame {
+    box-sizing: border-box;
     border: 0.4pt dashed #737373;
-    padding: 1.5mm;
+    padding: 1mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     break-inside: avoid;
     page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  .print-sheet .label-cut-frame.is-empty-slot {
+    border-color: transparent;
+    visibility: hidden;
   }
 
   .print-sheet .label-card {
     box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet .label-exlibris {
+    width: 82mm;
+    height: 42mm;
+    min-height: 42mm;
+  }
+
+  .print-sheet .label-barcode {
+    width: 82mm;
+    height: 44mm;
+    min-height: 44mm;
+  }
+
+  .print-sheet .label-spine {
+    width: 36mm;
+    height: 52mm;
+    min-height: 52mm;
   }
 }
   
@@ -1907,7 +2219,8 @@ dialog::backdrop {
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
             <rect width="12" height="8" x="6" y="14"/>
           </svg>
-          Imprimir lote
+          <span>Hoja A4</span>
+          <span id="sheet-queue-badge" class="sheet-badge" hidden>0/12</span>
         </button>
 
         <button type="button" class="btn btn-secondary" id="btn-open-settings">
@@ -1995,10 +2308,11 @@ dialog::backdrop {
     </search>
 
     <div class="selection-bar" id="selection-bar" hidden>
-      <span><strong id="selection-count">0</strong> seleccionados para imprimir etiquetas</span>
+      <span><strong id="selection-count">0</strong> seleccionados para etiquetas</span>
       <div class="selection-bar-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-print-selected">Imprimir seleccionadas</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-selection">Limpiar selección</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-queue-selected">Agregar a hoja A4</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-print-selected">Imprimir seleccionadas</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-selection">Limpiar selección</button>
       </div>
     </div>
 
@@ -2186,14 +2500,15 @@ dialog::backdrop {
 
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary" id="btn-cancel-label">Cerrar</button>
-      <button type="button" class="btn btn-primary" id="btn-print-single">Imprimir etiqueta</button>
+      <button type="button" class="btn btn-secondary" id="btn-print-single">Ver hoja A4</button>
+      <button type="button" class="btn btn-primary" id="btn-add-to-queue">Agregar a hoja A4</button>
     </div>
   </dialog>
 
-  <!-- MODAL: Impresión por lote (Hoja A4) -->
+  <!-- MODAL: Hoja de etiquetas A4 (cola acumulada y lotes) -->
   <dialog id="batch-dialog" class="dialog-wide" aria-labelledby="batch-dialog-title" closedby="any">
     <div class="dialog-header">
-      <h1 id="batch-dialog-title">Imprimir hoja de etiquetas (A4)</h1>
+      <h1 id="batch-dialog-title">Hoja de etiquetas (A4)</h1>
       <button type="button" class="btn btn-ghost btn-icon" id="btn-close-batch-dialog" aria-label="Cerrar ventana">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <line x1="18" x2="6" y1="6" y2="18"/>
@@ -2206,8 +2521,9 @@ dialog::backdrop {
     <div class="dialog-body">
       <div class="batch-controls">
         <div class="toolbar-field">
-          <label for="batch-scope">Qué incluir</label>
+          <label for="batch-scope">Qué imprimir</label>
           <select id="batch-scope">
+            <option value="queue">Cola de hoja A4</option>
             <option value="all">Todos los libros del catálogo</option>
             <option value="filtered">Solo los filtrados actuales</option>
             <option value="selected">Solo los seleccionados</option>
@@ -2216,23 +2532,44 @@ dialog::backdrop {
         <div class="toolbar-field">
           <label for="batch-template">Formato</label>
           <select id="batch-template">
-            <option value="exlibris">Ex Libris + QR (8,2 × 4,2 cm)</option>
-            <option value="barcode">Código de barras (8,2 × 4,4 cm)</option>
-            <option value="spine">Tejuelo de lomo (3,6 × 5,2 cm)</option>
+            <option value="exlibris">Ex Libris + QR (12 por hoja A4)</option>
+            <option value="barcode">Código de barras (10 por hoja A4)</option>
+            <option value="spine">Tejuelo de lomo (20 por hoja A4)</option>
           </select>
         </div>
         <div class="toolbar-field">
+          <label for="batch-start-pos">Empezar en posición</label>
+          <input type="number" id="batch-start-pos" min="1" max="12" value="1" title="Útil si reutilizás una hoja de etiquetas parcialmente usada">
+        </div>
+        <div class="toolbar-field" id="batch-copies-field">
           <label for="batch-copies">Copias por libro</label>
           <input type="number" id="batch-copies" min="1" max="10" value="1">
         </div>
       </div>
 
-      <p class="hint" id="batch-summary" style="margin: 0 0 12px;"></p>
-      <div class="batch-grid-preview" id="batch-preview"></div>
+      <div class="a4-status-bar">
+        <div class="a4-status-row">
+          <p class="a4-status-text" id="batch-summary"></p>
+          <span class="hint" id="batch-capacity-hint" style="margin:0;"></span>
+        </div>
+        <div class="a4-progress-track" aria-hidden="true">
+          <div class="a4-progress-fill" id="a4-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="a4-pages-wrap" id="batch-preview"></div>
+
+      <div class="a4-print-options" id="a4-queue-options">
+        <label class="a4-check-label">
+          <input type="checkbox" id="chk-clear-after-print">
+          Vaciar la cola al enviar a imprimir
+        </label>
+      </div>
     </div>
 
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary" id="btn-cancel-batch">Cerrar</button>
+      <button type="button" class="btn btn-ghost" id="btn-clear-queue">Vaciar cola</button>
       <button type="button" class="btn btn-primary" id="btn-print-batch">Imprimir hoja A4</button>
     </div>
   </dialog>
@@ -2362,7 +2699,7 @@ dialog::backdrop {
 
   <!-- QR Generator compacto (solo modo Byte/UTF-8 + SVG, sin código muerto GIF/ASCII/Table/Kanji) -->
   <script>
-const qrcode = (function () {
+var qrcode = (function () {
   const PAD0 = 0xEC, PAD1 = 0x11;
   const QRErrorCorrectionLevel = { L: 1, M: 0, Q: 3, H: 2 };
   const QRMode = { MODE_8BIT_BYTE: 1 << 2 };
@@ -2746,7 +3083,8 @@ const qrcode = (function () {
     const key = `${color}|${margin}|${payload}`;
     if (qrCache.has(key)) return qrCache.get(key);
 
-    const qr = global.qrcode(0, 'M');
+    const qrFactory = typeof global.qrcode === 'function' ? global.qrcode : qrcode;
+    const qr = qrFactory(0, 'M');
     qr.addData(payload);
     qr.make();
 
@@ -3049,6 +3387,7 @@ const qrcode = (function () {
     user: null,
     metaDirty: true,
     filters: { q: '', collection: '', language: '', sort: 'recent' },
+    printQueue: { template: 'exlibris', startPos: 1, items: [] },
   };
 
   const els = {
@@ -3081,7 +3420,9 @@ const qrcode = (function () {
     selectionBar: document.getElementById('selection-bar'),
     selectionCount: document.getElementById('selection-count'),
     btnPrintSelected: document.getElementById('btn-print-selected'),
+    btnQueueSelected: document.getElementById('btn-queue-selected'),
     btnClearSelection: document.getElementById('btn-clear-selection'),
+    sheetQueueBadge: document.getElementById('sheet-queue-badge'),
 
     catalogContainer: document.getElementById('catalog-container'),
     printSheet: document.getElementById('print-sheet'),
@@ -3117,13 +3458,21 @@ const qrcode = (function () {
     btnDownloadSvg: document.getElementById('btn-download-svg'),
     btnDownloadPng: document.getElementById('btn-download-png'),
     btnPrintSingle: document.getElementById('btn-print-single'),
+    btnAddToQueue: document.getElementById('btn-add-to-queue'),
 
     batchDialog: document.getElementById('batch-dialog'),
     batchScope: document.getElementById('batch-scope'),
     batchTemplate: document.getElementById('batch-template'),
+    batchStartPos: document.getElementById('batch-start-pos'),
+    batchCopiesField: document.getElementById('batch-copies-field'),
     batchCopies: document.getElementById('batch-copies'),
     batchSummary: document.getElementById('batch-summary'),
+    batchCapacityHint: document.getElementById('batch-capacity-hint'),
+    a4ProgressFill: document.getElementById('a4-progress-fill'),
     batchPreview: document.getElementById('batch-preview'),
+    a4QueueOptions: document.getElementById('a4-queue-options'),
+    chkClearAfterPrint: document.getElementById('chk-clear-after-print'),
+    btnClearQueue: document.getElementById('btn-clear-queue'),
     btnPrintBatch: document.getElementById('btn-print-batch'),
 
     settingsDialog: document.getElementById('settings-dialog'),
@@ -3408,6 +3757,7 @@ const qrcode = (function () {
           <div class="book-card-footer">
             <div class="card-actions-left">
               <button type="button" class="btn btn-primary btn-sm js-label-book" data-id="${esc(b.id)}">Etiqueta</button>
+              <button type="button" class="btn btn-secondary btn-sm js-queue-book" data-id="${esc(b.id)}" title="Agregar a la hoja A4">+ A4</button>
             </div>
             <div class="card-actions-right">
               <button type="button" class="btn btn-ghost btn-sm js-edit-book" data-id="${esc(b.id)}">Editar</button>
@@ -3439,6 +3789,7 @@ const qrcode = (function () {
           <td data-label="Acciones">
             <div class="table-actions">
               <button type="button" class="btn btn-primary btn-sm js-label-book" data-id="${esc(b.id)}">Etiqueta</button>
+              <button type="button" class="btn btn-secondary btn-sm js-queue-book" data-id="${esc(b.id)}" title="Agregar a la hoja A4">+ A4</button>
               <button type="button" class="btn btn-secondary btn-sm js-edit-book" data-id="${esc(b.id)}">Editar</button>
             </div>
           </td>
@@ -3637,48 +3988,265 @@ const qrcode = (function () {
     els.labelDialog.showModal();
   }
 
-  function triggerPrint(items, template) {
-    if (!items.length) return showToast('No hay etiquetas para imprimir.', true);
-    els.printSheet.innerHTML = items
-      .map((b) => `<div class="label-cut-frame">${window.ExLibrisLabels.renderLabelHTML(b, template, state.settings.libraryName)}</div>`)
-      .join('');
-    window.print();
+  const PRINT_QUEUE_KEY = 'exlibris_print_queue_v1';
+  const SHEET_LAYOUTS = {
+    exlibris: { cols: 2, rows: 6, capacity: 12, label: 'Ex Libris + QR (8,2 × 4,2 cm)' },
+    barcode: { cols: 2, rows: 5, capacity: 10, label: 'Código de barras (8,2 × 4,4 cm)' },
+    spine: { cols: 4, rows: 5, capacity: 20, label: 'Tejuelo de lomo (3,6 × 5,2 cm)' },
+  };
+
+  function getSheetLayout(template) {
+    return SHEET_LAYOUTS[template] || SHEET_LAYOUTS.exlibris;
   }
 
-  function getBatchBooks() {
-    if (els.batchScope.value === 'selected') return state.books.filter((b) => state.selectedIds.has(b.id));
-    if (els.batchScope.value === 'filtered') return getFilteredBooks();
-    return state.books;
+  function loadPrintQueue() {
+    try {
+      const raw = localStorage.getItem(PRINT_QUEUE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const template = SHEET_LAYOUTS[parsed?.template] ? parsed.template : 'exlibris';
+      const cap = getSheetLayout(template).capacity;
+      const startPos = Math.max(1, Math.min(cap, Number(parsed?.startPos) || 1));
+      const items = Array.isArray(parsed?.items) ? parsed.items.filter((id) => typeof id === 'string' && id) : [];
+      state.printQueue = { template, startPos, items };
+    } catch (_) {
+      state.printQueue = { template: 'exlibris', startPos: 1, items: [] };
+    }
+  }
+
+  function savePrintQueue() {
+    try {
+      localStorage.setItem(PRINT_QUEUE_KEY, JSON.stringify(state.printQueue));
+    } catch (_) {}
+    updateQueueBadge();
+  }
+
+  function getQueueBooks() {
+    const byId = new Map(state.books.map((b) => [b.id, b]));
+    return state.printQueue.items
+      .map((id, queueIndex) => ({ book: byId.get(id), queueIndex }))
+      .filter((entry) => Boolean(entry.book));
+  }
+
+  function updateQueueBadge() {
+    if (!els.sheetQueueBadge) return;
+    const count = getQueueBooks().length;
+    const cap = getSheetLayout(state.printQueue.template).capacity;
+    if (count === 0) {
+      els.sheetQueueBadge.hidden = true;
+      return;
+    }
+    els.sheetQueueBadge.hidden = false;
+    els.sheetQueueBadge.textContent = `${count}/${cap}`;
+    els.sheetQueueBadge.classList.toggle('is-full', count >= cap);
+  }
+
+  function addBooksToQueue(bookIds, template = null) {
+    if (template && SHEET_LAYOUTS[template]) {
+      state.printQueue.template = template;
+      const cap = getSheetLayout(template).capacity;
+      if (state.printQueue.startPos > cap) state.printQueue.startPos = 1;
+    }
+    const validIds = bookIds.filter((id) => state.books.some((b) => b.id === id));
+    if (!validIds.length) return showToast('No hay libros para agregar a la hoja A4.', true);
+    state.printQueue.items.push(...validIds);
+    savePrintQueue();
+    const count = getQueueBooks().length;
+    const cap = getSheetLayout(state.printQueue.template).capacity;
+    const remaining = Math.max(0, cap - (count % cap || (count > 0 ? cap : 0)));
+    if (count === cap || (count > 0 && count % cap === 0)) {
+      showToast(`¡Hoja A4 completa! (${count}/${cap}). Abrí "Hoja A4" para imprimir.`);
+    } else if (validIds.length === 1) {
+      showToast(`Agregada a la hoja A4 (${count}/${cap}). Faltan ${remaining} para completar.`);
+    } else {
+      showToast(`${validIds.length} etiquetas agregadas a la hoja A4 (${count}/${cap}).`);
+    }
+  }
+
+  function removeQueueIndex(idx) {
+    if (idx < 0 || idx >= state.printQueue.items.length) return;
+    state.printQueue.items.splice(idx, 1);
+    savePrintQueue();
+    renderBatchPreview();
+  }
+
+  function clearPrintQueue() {
+    state.printQueue.items = [];
+    state.printQueue.startPos = 1;
+    savePrintQueue();
+    if (els.batchStartPos) els.batchStartPos.value = '1';
+    renderBatchPreview();
+  }
+
+  function buildPrintPagesHTML(items, template, startPos = 1) {
+    const layout = getSheetLayout(template);
+    const offset = Math.max(0, Math.min(layout.capacity - 1, (Number(startPos) || 1) - 1));
+    const slots = [];
+    for (let i = 0; i < offset; i++) slots.push(null);
+    for (const book of items) slots.push(book);
+
+    const pages = [];
+    for (let i = 0; i < slots.length; i += layout.capacity) {
+      const chunk = slots.slice(i, i + layout.capacity);
+      const cells = chunk.map((book) => {
+        if (!book) return '<div class="label-cut-frame is-empty-slot" aria-hidden="true"></div>';
+        return `<div class="label-cut-frame">${window.ExLibrisLabels.renderLabelHTML(book, template, state.settings.libraryName)}</div>`;
+      }).join('');
+      pages.push(`<section class="print-page print-page--${template}">${cells}</section>`);
+    }
+    return pages.join('');
+  }
+
+  function closeAllOpenDialogs() {
+    document.querySelectorAll('dialog[open]').forEach((dlg) => {
+      try { dlg.close(); } catch (_) {}
+    });
+  }
+
+  function triggerPrint(items, template, options = {}) {
+    if (!items.length) return showToast('No hay etiquetas para imprimir.', true);
+    const startPos = Math.max(1, Number(options.startPos) || 1);
+    els.printSheet.innerHTML = buildPrintPagesHTML(items, template, startPos);
+    els.printSheet.removeAttribute('aria-hidden');
+
+    // Close modal dialogs before printing so top-layer / ::backdrop never blocks or blanks output.
+    closeAllOpenDialogs();
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      els.printSheet.setAttribute('aria-hidden', 'true');
+      els.printSheet.innerHTML = '';
+      if (options.onAfterPrint) options.onAfterPrint();
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          window.print();
+        } catch (_) {
+          cleanup();
+          showToast('Tu navegador bloqueó la impresión. Probá abrir la página fuera de la vista previa.', true);
+        }
+      });
+    });
+  }
+
+  function getBatchEntries() {
+    const scope = els.batchScope.value;
+    if (scope === 'queue') return getQueueBooks();
+    let books = state.books;
+    if (scope === 'selected') books = state.books.filter((b) => state.selectedIds.has(b.id));
+    else if (scope === 'filtered') books = getFilteredBooks();
+    const copies = Math.max(1, Math.min(10, Number(els.batchCopies.value) || 1));
+    const entries = [];
+    for (const b of books) for (let i = 0; i < copies; i++) entries.push({ book: b, queueIndex: -1 });
+    return entries;
   }
 
   function renderBatchPreview() {
-    const books = getBatchBooks();
+    const scope = els.batchScope.value;
+    const isQueue = scope === 'queue';
     const template = els.batchTemplate.value;
-    const copies = Math.max(1, Math.min(10, Number(els.batchCopies.value) || 1));
-    const expanded = [];
-    for (const b of books) for (let i = 0; i < copies; i++) expanded.push(b);
+    const layout = getSheetLayout(template);
 
-    els.batchSummary.textContent = expanded.length > 0
-      ? `Se imprimirán ${expanded.length} etiqueta${expanded.length === 1 ? '' : 's'} en hoja A4 con líneas de corte.`
-      : 'No hay libros en esta selección.';
+    if (els.batchCopiesField) els.batchCopiesField.hidden = isQueue;
+    if (els.a4QueueOptions) els.a4QueueOptions.hidden = !isQueue;
+    if (els.btnClearQueue) els.btnClearQueue.hidden = !isQueue || getQueueBooks().length === 0;
 
-    if (!expanded.length) {
-      els.batchPreview.innerHTML = '<p class="hint">Seleccioná al menos un libro.</p>';
-      els.btnPrintBatch.disabled = true;
-      return;
+    if (els.batchStartPos) {
+      els.batchStartPos.max = String(layout.capacity);
+      const clampedStart = Math.max(1, Math.min(layout.capacity, Number(els.batchStartPos.value) || 1));
+      if (String(clampedStart) !== els.batchStartPos.value) els.batchStartPos.value = String(clampedStart);
     }
-    els.btnPrintBatch.disabled = false;
-    const previewItems = expanded.slice(0, 36);
-    els.batchPreview.innerHTML = previewItems
-      .map((b) => window.ExLibrisLabels.renderLabelHTML(b, template, state.settings.libraryName))
-      .join('');
-    if (expanded.length > previewItems.length) {
-      els.batchPreview.insertAdjacentHTML('beforeend', `<p class="hint" style="width:100%;text-align:center;">…y ${expanded.length - previewItems.length} más que se incluirán al imprimir.</p>`);
+    const startPos = Math.max(1, Math.min(layout.capacity, Number(els.batchStartPos?.value) || 1));
+    const offset = startPos - 1;
+
+    const entries = getBatchEntries();
+    const totalLabels = entries.length;
+    const totalSlots = offset + totalLabels;
+    const totalPages = Math.max(1, Math.ceil(Math.max(1, totalSlots) / layout.capacity));
+    const filledOnSheet = totalLabels === 0 ? 0 : (totalSlots % layout.capacity || layout.capacity);
+    const availableSlots = offset === 0 ? layout.capacity : layout.capacity - offset;
+    const remainingFirst = Math.max(0, availableSlots - totalLabels);
+    const pct = totalLabels === 0 ? 0 : Math.min(100, Math.round((Math.min(totalSlots, layout.capacity) / layout.capacity) * 100));
+
+    if (els.a4ProgressFill) els.a4ProgressFill.style.width = `${pct}%`;
+    if (els.batchCapacityHint) {
+      els.batchCapacityHint.textContent = `${layout.cols} × ${layout.rows} = ${layout.capacity} por hoja A4`;
+    }
+
+    if (totalLabels === 0) {
+      els.batchSummary.textContent = isQueue
+        ? `Tu hoja A4 está vacía (0 / ${layout.capacity}). Agregá libros con "+ A4" o desde "Etiqueta" hasta completarla.`
+        : 'No hay libros en esta selección.';
+      els.batchSummary.classList.remove('is-full');
+      els.btnPrintBatch.disabled = true;
+    } else if (totalLabels < availableSlots) {
+      els.batchSummary.textContent = `Hoja A4 en curso: ${totalLabels} / ${availableSlots} disponibles (faltan ${remainingFirst} para completarla).`;
+      els.batchSummary.classList.remove('is-full');
+      els.btnPrintBatch.disabled = false;
+    } else if (totalSlots % layout.capacity === 0) {
+      els.batchSummary.textContent = `¡${totalPages === 1 ? 'Hoja A4 completa' : `${totalPages} hojas A4 completas`}! (${totalLabels} etiquetas listas para imprimir).`;
+      els.batchSummary.classList.add('is-full');
+      els.btnPrintBatch.disabled = false;
+    } else {
+      els.batchSummary.textContent = `${totalLabels} etiquetas en ${totalPages} hojas A4 (última hoja: ${filledOnSheet} / ${layout.capacity}).`;
+      els.batchSummary.classList.remove('is-full');
+      els.btnPrintBatch.disabled = false;
+    }
+
+    const pagesHTML = [];
+    for (let p = 0; p < totalPages; p++) {
+      const pageStart = p * layout.capacity;
+      const slotsHTML = [];
+      for (let s = 0; s < layout.capacity; s++) {
+        const globalPos = pageStart + s;
+        if (globalPos < offset) {
+          slotsHTML.push(`<div class="a4-slot is-skipped"><span class="a4-slot-placeholder">Pos. ${globalPos + 1}<br>Usada</span></div>`);
+          continue;
+        }
+        const entry = entries[globalPos - offset];
+        if (!entry) {
+          slotsHTML.push(`<div class="a4-slot"><span class="a4-slot-placeholder">Libre #${s + 1}</span></div>`);
+          continue;
+        }
+        const b = entry.book;
+        const removeBtn = isQueue && entry.queueIndex >= 0
+          ? `<button type="button" class="a4-slot-remove js-remove-queue" data-qindex="${entry.queueIndex}" title="Quitar de la hoja" aria-label="Quitar ${esc(b.title)} de la hoja">×</button>`
+          : '';
+        slotsHTML.push(`
+          <div class="a4-slot is-filled">
+            ${removeBtn}
+            <div class="a4-slot-card">
+              <span class="a4-slot-code">${esc(b.code)}</span>
+              <span class="a4-slot-title">${esc(b.title)}</span>
+              <span class="a4-slot-author">${esc(b.author)}</span>
+            </div>
+          </div>`);
+      }
+      pagesHTML.push(`
+        <section class="a4-sheet-preview">
+          <div class="a4-sheet-caption">
+            <span>Hoja A4 ${p + 1} de ${totalPages}</span>
+            <span>${esc(layout.label)}</span>
+          </div>
+          <div class="a4-sheet-grid cols-${layout.cols}">${slotsHTML.join('')}</div>
+        </section>`);
+    }
+    els.batchPreview.innerHTML = pagesHTML.join('');
+    if (isQueue && els.batchTemplate.value !== state.printQueue.template) {
+      state.printQueue.template = els.batchTemplate.value;
+      savePrintQueue();
     }
   }
 
   function openBatchDialog(defaultScope = null) {
-    els.batchScope.value = defaultScope || (state.selectedIds.size > 0 ? 'selected' : 'all');
+    els.batchTemplate.value = state.printQueue.template || 'exlibris';
+    if (els.batchStartPos) els.batchStartPos.value = String(state.printQueue.startPos || 1);
+    els.batchScope.value = defaultScope || 'queue';
     renderBatchPreview();
     els.batchDialog.showModal();
   }
@@ -4146,6 +4714,19 @@ const qrcode = (function () {
     });
 
     els.btnPrintSelected.addEventListener('click', () => openBatchDialog('selected'));
+    if (els.btnQueueSelected) {
+      els.btnQueueSelected.addEventListener('click', () => {
+        const ids = Array.from(state.selectedIds);
+        if (!ids.length) return;
+        addBooksToQueue(ids);
+        state.selectedIds.clear();
+        els.catalogContainer.querySelectorAll('.js-select-book').forEach((cb) => {
+          cb.checked = false;
+          cb.closest('.book-card, tr')?.classList.remove('is-selected');
+        });
+        updateSelectionUI();
+      });
+    }
     els.btnClearSelection.addEventListener('click', () => {
       state.selectedIds.clear();
       els.catalogContainer.querySelectorAll('.js-select-book').forEach((cb) => {
@@ -4160,6 +4741,8 @@ const qrcode = (function () {
       if (editBtn) return openBookDialog(editBtn.dataset.id);
       const labelBtn = e.target.closest('.js-label-book');
       if (labelBtn) return openLabelDialog(labelBtn.dataset.id);
+      const queueBtn = e.target.closest('.js-queue-book');
+      if (queueBtn) return addBooksToQueue([queueBtn.dataset.id]);
     });
 
     // Actualización incremental de selección (sin re-renderizar toda la grilla/tabla)
@@ -4221,21 +4804,69 @@ const qrcode = (function () {
       if (book) window.ExLibrisLabels.downloadLabelPNG(book, getSelectedSingleTemplate(), state.settings.libraryName);
     });
     els.btnPrintSingle.addEventListener('click', () => {
-      const book = state.books.find((b) => b.id === state.activeLabelBookId);
-      if (book) triggerPrint([book], getSelectedSingleTemplate());
+      els.labelDialog.close();
+      openBatchDialog('queue');
     });
+    if (els.btnAddToQueue) {
+      els.btnAddToQueue.addEventListener('click', () => {
+        const book = state.books.find((b) => b.id === state.activeLabelBookId);
+        if (!book) return;
+        addBooksToQueue([book.id], getSelectedSingleTemplate());
+        els.labelDialog.close();
+      });
+    }
     document.getElementById('btn-close-label-dialog').addEventListener('click', () => els.labelDialog.close());
     document.getElementById('btn-cancel-label').addEventListener('click', () => els.labelDialog.close());
 
     els.batchScope.addEventListener('change', renderBatchPreview);
-    els.batchTemplate.addEventListener('change', renderBatchPreview);
+    els.batchTemplate.addEventListener('change', () => {
+      const cap = getSheetLayout(els.batchTemplate.value).capacity;
+      if (els.batchScope.value === 'queue') {
+        state.printQueue.template = els.batchTemplate.value;
+        if (state.printQueue.startPos > cap) state.printQueue.startPos = 1;
+        if (els.batchStartPos) els.batchStartPos.value = String(state.printQueue.startPos);
+        savePrintQueue();
+      }
+      renderBatchPreview();
+    });
+    if (els.batchStartPos) {
+      els.batchStartPos.addEventListener('input', () => {
+        const cap = getSheetLayout(els.batchTemplate.value).capacity;
+        const pos = Math.max(1, Math.min(cap, Number(els.batchStartPos.value) || 1));
+        if (els.batchScope.value === 'queue') {
+          state.printQueue.startPos = pos;
+          savePrintQueue();
+        }
+        renderBatchPreview();
+      });
+    }
     els.batchCopies.addEventListener('input', renderBatchPreview);
+    els.batchPreview.addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('.js-remove-queue');
+      if (!rmBtn) return;
+      removeQueueIndex(Number(rmBtn.dataset.qindex));
+    });
+    if (els.btnClearQueue) {
+      els.btnClearQueue.addEventListener('click', () => {
+        clearPrintQueue();
+        showToast('Cola de hoja A4 vaciada.');
+      });
+    }
     els.btnPrintBatch.addEventListener('click', () => {
-      const books = getBatchBooks();
-      const copies = Math.max(1, Math.min(10, Number(els.batchCopies.value) || 1));
-      const expanded = [];
-      for (const b of books) for (let i = 0; i < copies; i++) expanded.push(b);
-      triggerPrint(expanded, els.batchTemplate.value);
+      const isQueue = els.batchScope.value === 'queue';
+      const entries = getBatchEntries();
+      const items = entries.map((e) => e.book);
+      const startPos = Math.max(1, Number(els.batchStartPos?.value) || 1);
+      const shouldClear = isQueue && Boolean(els.chkClearAfterPrint?.checked);
+      triggerPrint(items, els.batchTemplate.value, {
+        startPos,
+        onAfterPrint: () => {
+          if (shouldClear) {
+            clearPrintQueue();
+            showToast('Hoja A4 enviada a imprimir y cola vaciada.');
+          }
+        },
+      });
     });
     document.getElementById('btn-close-batch-dialog').addEventListener('click', () => els.batchDialog.close());
     document.getElementById('btn-cancel-batch').addEventListener('click', () => els.batchDialog.close());
@@ -4295,6 +4926,7 @@ const qrcode = (function () {
 
   function init() {
     setupDialogLightDismissFallback();
+    loadPrintQueue();
     const hadSaved = loadState();
     if (!hadSaved) {
       state.books = FALLBACK_SAMPLE_BOOKS.map(hydrateBook);
@@ -4303,6 +4935,7 @@ const qrcode = (function () {
     bindEvents();
     bindCloud();
     renderCatalog();
+    updateQueueBadge();
   }
 
   init();
